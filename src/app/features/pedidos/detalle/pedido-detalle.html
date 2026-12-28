@@ -1,0 +1,275 @@
+@if (pedido(); as pedido) {
+  <nav class="ruta" aria-label="Ruta">
+    <a routerLink="/pedidos">Pedidos</a> / <span aria-current="page">#{{ pedido.numero }}</span>
+  </nav>
+
+  <header class="cabecera">
+    <div>
+      <h1>
+        Pedido #{{ pedido.numero }}
+        <app-estado-pedido aria-live="polite" [estado]="pedido.estado" />
+      </h1>
+      <!-- BACKEND: «hoy» y la sucursal son fijos -->
+      <p class="subtitulo">Creado hoy a las {{ pedido.hora }} desde la app · Matriz El Carmen</p>
+    </div>
+    <!-- BACKEND: «Cancelar» (debe pedir un motivo) e «Imprimir» todavía no tienen función -->
+    <div class="acciones">
+      @if (paso()) {
+        <button type="button" class="boton claro rojo">
+          <app-icono nombre="cerrar" />
+          Cancelar pedido
+        </button>
+      }
+      <button type="button" class="boton claro">
+        <app-icono nombre="documento" />
+        Imprimir
+      </button>
+      @if (pedido.estado === 'PENDIENTE' && pedido.metodoPago === 'TRANSFERENCIA') {
+        <!-- Se aprueba viendo el comprobante; si se rechazó, falta que el cliente envíe otro -->
+        @if (pedido.estadoPago === 'EN_REVISION') {
+          <a
+            class="boton verde"
+            routerLink="/transferencias"
+            [queryParams]="{ pedido: pedido.numero }"
+          >
+            <app-icono nombre="banco" />
+            Revisar transferencia
+          </a>
+        }
+      } @else if (paso(); as paso) {
+        <button
+          type="button"
+          class="boton verde"
+          [disabled]="faltaRepartidor()"
+          (click)="servicio.avanzar(pedido)"
+        >
+          <app-icono [nombre]="paso.icono" />
+          {{ paso.accion }}
+        </button>
+      }
+    </div>
+  </header>
+
+  <div class="columnas">
+    <div>
+      <section class="tarjeta">
+        <header class="tarjeta-cabecera">
+          <h2>Productos ({{ pedido.productos.length }})</h2>
+        </header>
+        <div class="tabla">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Producto</th>
+                <th scope="col" class="numero">Cantidad</th>
+                <th scope="col" class="numero">Precio</th>
+                <th scope="col" class="numero">Desc. unit.</th>
+                <th scope="col" class="numero">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (producto of pedido.productos; track producto.nombre) {
+                <tr>
+                  <td>
+                    <div class="producto">
+                      <span class="foto" [attr.data-icono]="producto.icono">
+                        <app-icono [nombre]="producto.icono" />
+                      </span>
+                      <div>
+                        <strong>{{ producto.nombre }}</strong>
+                        <small>{{ producto.detalle }}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="numero">{{ decimal(producto.cantidad) }} {{ producto.unidad }}</td>
+                  <td class="numero suave">{{ producto.precio | currency }}</td>
+                  <td class="numero ahorro">
+                    {{ producto.descuento ? (-producto.descuento | currency) : '—' }}
+                  </td>
+                  <td class="numero">
+                    <strong>{{ producto.subtotal | currency }}</strong>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <dl class="cuentas">
+          <dt>Subtotal</dt>
+          <dd>{{ pedido.subtotal | currency }}</dd>
+          @if (pedido.ahorro) {
+            <dt>Ahorro por ofertas</dt>
+            <dd class="ahorro">{{ -pedido.ahorro | currency }}</dd>
+          }
+          @if (pedido.domicilio; as domicilio) {
+            <dt>Envío ({{ decimal(domicilio.km) }} km)</dt>
+            <dd>{{ pedido.envio | currency }}</dd>
+          }
+          <dt class="total">Total</dt>
+          <dd class="total">{{ pedido.total | currency }}</dd>
+        </dl>
+      </section>
+
+      <section class="tarjeta">
+        <header class="tarjeta-cabecera"><h2>Historial</h2></header>
+        <ol class="historial">
+          @for (paso of pedido.historial; track paso.estado) {
+            <li [attr.data-actual]="$last ? paso.estado : null">
+              <span class="punto">
+                <app-icono [nombre]="$last ? iconoActual(paso.estado) : 'listo'" />
+              </span>
+              <div>
+                <strong>{{ estados[paso.estado] }}</strong>
+                <small>{{ paso.hora }} · {{ paso.detalle }}</small>
+              </div>
+            </li>
+          }
+        </ol>
+      </section>
+    </div>
+
+    <div>
+      <section class="tarjeta">
+        <header class="tarjeta-cabecera">
+          <h2>Cliente</h2>
+          <a routerLink="/clientes">Ver perfil</a>
+        </header>
+        <div class="cliente">
+          <span class="avatar" aria-hidden="true"
+            >{{ pedido.cliente.nombres[0] }}{{ pedido.cliente.apellidos[0] }}</span
+          >
+          <div>
+            <strong>{{ pedido.cliente.nombres }} {{ pedido.cliente.apellidos }}</strong>
+            <small>{{ pedido.cliente.correo }} · {{ pedido.cliente.telefono }}</small>
+            <small
+              >{{ pedido.cliente.pedidos }}
+              {{ pedido.cliente.pedidos === 1 ? 'pedido' : 'pedidos' }} · cliente desde
+              {{ pedido.cliente.desde }}</small
+            >
+          </div>
+        </div>
+      </section>
+
+      <section class="tarjeta">
+        @if (pedido.domicilio; as domicilio) {
+          <header class="tarjeta-cabecera">
+            <h2>Entrega a domicilio</h2>
+            <span class="dato">{{ decimal(domicilio.km) }} km</span>
+          </header>
+          <div class="cuerpo">
+            <!-- BACKEND: es un dibujo fijo, no la ubicación real; cambiarlo por un mapa cuando
+                 lleguen las coordenadas (entrega.latitud y entrega.longitud) -->
+            <svg
+              class="mapa"
+              viewBox="0 0 272 80"
+              preserveAspectRatio="xMidYMid slice"
+              aria-hidden="true"
+            >
+              <path fill="#eef1e6" d="M0 0h272v80H0z" />
+              <path fill="#d5e8c8" d="M182 0h64v18l-60 6z" />
+              <path fill="none" stroke="#bcdcf2" stroke-width="9" d="M0 74q60-14 130-2t142-16" />
+              <g fill="none" stroke="#fff" stroke-width="5">
+                <path d="M34 0 12 80M92 0 74 80M150 0l-14 80M214 0l-10 80M0 20l272-10M0 62l272-8" />
+              </g>
+              <path fill="none" stroke="#f9dd8f" stroke-width="10" d="M0 44l272-10" />
+              <text x="18" y="37" fill="#64748b" font-size="7">Av. Chone</text>
+              <path
+                fill="none"
+                stroke="#1565c0"
+                stroke-width="3"
+                stroke-dasharray="1 5"
+                stroke-linecap="round"
+                d="M66 52q4-12 20-12h84"
+              />
+              <circle cx="66" cy="52" r="11" fill="#1565c0" />
+              <g fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round">
+                <path
+                  transform="translate(59.5 45.5) scale(.54)"
+                  d="M3 9l1.5-5h15L21 9zM5 9v11h14V9M10 20v-5h4v5"
+                />
+              </g>
+              @if (pedido.estado === 'EN_CAMINO') {
+                <circle cx="118" cy="40" r="9" fill="#2e9e44" />
+                <path
+                  fill="none"
+                  stroke="#fff"
+                  stroke-width="2.6"
+                  stroke-linejoin="round"
+                  transform="translate(112.5 34) scale(.46)"
+                  d="M2 5h12v12H2zM14 9h4l4 4v4h-8z"
+                />
+              }
+              <path fill="#e3202b" d="M170 46c-5-9-10-14-10-21a10 10 0 0 1 20 0c0 7-5 12-10 21z" />
+              <circle cx="170" cy="25" r="4" fill="#fff" />
+            </svg>
+            <strong>{{ domicilio.direccion }}</strong>
+            <small>Ref.: {{ domicilio.referencia }}</small>
+            <p class="etiqueta">Repartidor</p>
+            <!-- Se puede cambiar hasta que sale; después queda fijo -->
+            @if (paso() && pedido.estado !== 'EN_CAMINO') {
+              <label class="repartidor">
+                <app-icono nombre="usuario" />
+                <select
+                  #quien
+                  aria-label="Repartidor"
+                  (change)="servicio.asignarRepartidor(pedido, quien.value)"
+                >
+                  <option value="" disabled [selected]="!domicilio.repartidor">
+                    Elige un repartidor
+                  </option>
+                  @for (nombre of servicio.repartidores; track nombre) {
+                    <option [selected]="nombre === domicilio.repartidor">{{ nombre }}</option>
+                  }
+                </select>
+              </label>
+              @if (faltaRepartidor()) {
+                <small>Elígelo para poder enviar el pedido.</small>
+              }
+            } @else {
+              <p class="repartidor">
+                <app-icono nombre="usuario" />
+                {{ domicilio.repartidor ?? 'Sin asignar' }}
+              </p>
+            }
+          </div>
+        } @else {
+          <header class="tarjeta-cabecera"><h2>Retiro en la sucursal</h2></header>
+          <div class="cuerpo">
+            <strong>Matriz El Carmen</strong>
+            <small>El cliente pasa a retirar su pedido.</small>
+          </div>
+        }
+      </section>
+
+      <section class="tarjeta">
+        <header class="tarjeta-cabecera">
+          <h2>Pago</h2>
+          <span class="dato">{{ estadosPago[pedido.estadoPago] }}</span>
+        </header>
+        <dl class="pago">
+          <dt>Método</dt>
+          <dd>{{ metodos[pedido.metodoPago].texto }}</dd>
+          @if (pedido.pagaCon; as pagaCon) {
+            <dt>Paga con</dt>
+            <dd>{{ pagaCon | currency }}</dd>
+            <dt>{{ pedido.domicilio ? 'Cambio a llevar' : 'Cambio' }}</dt>
+            <dd class="cambio">{{ pagaCon - pedido.total | currency }}</dd>
+          } @else {
+            <dt>Total</dt>
+            <dd>{{ pedido.total | currency }}</dd>
+          }
+        </dl>
+        @if (pedido.motivoRechazo; as motivo) {
+          <p class="rechazo">
+            <strong>Motivo del rechazo:</strong> {{ motivo }}
+            <small>Falta que el cliente envíe otro comprobante.</small>
+          </p>
+        }
+      </section>
+    </div>
+  </div>
+} @else {
+  <h1>No encontramos el pedido #{{ numero() }}</h1>
+  <p class="subtitulo">Revisa el número o búscalo en la lista.</p>
+  <p><a class="boton" routerLink="/pedidos">Volver a pedidos</a></p>
+}

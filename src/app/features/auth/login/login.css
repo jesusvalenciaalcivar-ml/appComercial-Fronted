@@ -1,0 +1,257 @@
+.login {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100dvh;
+}
+
+/* ---------- Lado izquierdo: marca ---------- */
+.marca {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  background: radial-gradient(circle at 40% 40%, #d3e5fb 0%, #e9f2fe 45%, #f7fbff 100%);
+}
+
+.logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.logo-pastilla {
+  padding: 0.15rem 1.5rem;
+  border-radius: 999px;
+  background: var(--color-primario);
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.logo-nombre {
+  color: var(--color-marca);
+  font-size: 3.5rem;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.logo-lema {
+  color: var(--color-marca);
+  font-size: 1.1rem;
+  font-style: italic;
+  font-weight: 700;
+}
+
+.logo-imagen {
+  width: min(320px, 80%);
+  margin-bottom: 1.5rem;
+}
+
+.marca-titulo {
+  margin: 0 0 0.5rem;
+  color: var(--color-texto);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.marca-texto {
+  max-width: 24rem;
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: 0.875rem;
+}
+
+/* ---------- Lado derecho: formulario ---------- */
+.contenido {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background: #fff;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 25rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+
+.ayuda {
+  margin: 0.25rem 0 1.5rem;
+  color: var(--color-texto-suave);
+  font-size: 0.875rem;
+}
+
+.grupo {
+  margin-bottom: 1rem;
+}
+
+.grupo label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.campo {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+.campo > svg {
+  position: absolute;
+  left: 0.75rem;
+  color: var(--color-texto-suave);
+  pointer-events: none;
+}
+
+.campo input {
+  width: 100%;
+  padding: 0.7rem 2.5rem 0.7rem 2.25rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 0.5rem;
+  color: var(--color-texto);
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.campo input:focus {
+  outline: none;
+  border-color: var(--color-azul);
+  box-shadow: 0 0 0 3px rgb(29 95 209 / 0.18);
+}
+
+.campo input[aria-invalid='true'] {
+  border-color: var(--color-error);
+}
+
+.ojo {
+  position: absolute;
+  right: 0.5rem;
+  display: flex;
+  padding: 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--color-texto-suave);
+  cursor: pointer;
+}
+
+.error-campo {
+  margin: 0.375rem 0 0;
+  color: var(--color-error);
+  font-size: 0.75rem;
+}
+
+.opciones {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.75rem;
+}
+
+.recordar {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.recordar input {
+  margin: 0;
+  accent-color: var(--color-azul);
+}
+
+.enlace {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-azul);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.error {
+  margin: 0 0 1rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid #fecaca;
+  border-radius: 0.5rem;
+  background: #fef2f2;
+  color: var(--color-error);
+  font-size: 0.8rem;
+}
+
+.ingresar {
+  padding: 0.8rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--color-primario);
+  color: #fff;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ingresar:hover {
+  background: var(--color-primario-hover);
+}
+
+.ingresar:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.ojo:focus-visible,
+.enlace:focus-visible,
+.ingresar:focus-visible {
+  outline: 2px solid var(--color-azul);
+  outline-offset: 2px;
+}
+
+.aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: #edf4fe;
+  color: #1e3a8a;
+  font-size: 0.75rem;
+}
+
+/* Tablet vertical y pantallas angostas: la marca va arriba del formulario */
+@media (max-width: 800px) {
+  .login {
+    grid-template-columns: 1fr;
+  }
+
+  .marca {
+    padding: 2.5rem 1.5rem;
+  }
+}

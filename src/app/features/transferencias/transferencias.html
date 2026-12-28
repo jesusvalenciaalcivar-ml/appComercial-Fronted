@@ -1,0 +1,177 @@
+<header class="cabecera">
+  <div>
+    <h1>Transferencias por verificar</h1>
+    <p class="subtitulo">
+      Compara cada comprobante con el estado de cuenta del banco antes de aprobar.
+    </p>
+  </div>
+  <!-- BACKEND: sin función todavía, igual que el de la barra de arriba -->
+  <button type="button" class="boton claro">
+    <app-icono nombre="sucursal" />
+    Matriz El Carmen
+    <app-icono nombre="abajo" />
+  </button>
+</header>
+
+<div class="columnas">
+  <!-- ========== Izquierda: la cola ========== -->
+  <section class="tarjeta">
+    <header class="tarjeta-cabecera">
+      <h2>Pendientes</h2>
+      <span class="dato amarillo">{{ pendientes().length }}</span>
+    </header>
+    <ul class="lista">
+      @for (item of pendientes(); track item.numero) {
+        <li>
+          <button
+            type="button"
+            [attr.aria-current]="item === pedido() || null"
+            (click)="elegir(item)"
+          >
+            <span class="foto"><app-icono nombre="documento" /></span>
+            <span class="quien">
+              <strong
+                >#{{ item.numero }} · {{ item.cliente.nombres }}
+                {{ item.cliente.apellidos }}</strong
+              >
+              @if (item.comprobante; as comprobante) {
+                <small
+                  >{{ comprobante.cuenta.banco }} · hace {{ comprobante.haceMinutos }} min</small
+                >
+              }
+            </span>
+            <strong>{{ item.total | currency }}</strong>
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <!-- ========== Derecha: la elegida, o el resultado de la última ========== -->
+  <section class="tarjeta detalle">
+    <!-- Siempre presente para que el lector de pantalla anuncie el resultado -->
+    <div role="status">
+      @if (resultado(); as resultado) {
+        <div class="vacio">
+          <p>{{ resultado.texto }}</p>
+          <a class="boton claro" [routerLink]="['/pedidos', resultado.numero]">Ver pedido</a>
+          @if (pendientes().length) {
+            <small>Elige otra transferencia de la lista para continuar.</small>
+          }
+        </div>
+      }
+    </div>
+
+    @if (pedido(); as pedido) {
+      <header class="tarjeta-cabecera">
+        <h2>
+          Pedido #{{ pedido.numero }} · {{ pedido.cliente.nombres }} {{ pedido.cliente.apellidos }}
+        </h2>
+        <span class="dato amarillo">Por verificar</span>
+      </header>
+      @if (pedido.comprobante; as comprobante) {
+        <div class="revision">
+          <div class="imagen">
+            <!-- BACKEND: es un dibujo hecho con los datos de ejemplo; cambiarlo por la foto que
+                 subió el cliente (pago.comprobante_url) -->
+            <div class="recibo">
+              <p class="exito"><app-icono nombre="listo" /> Transferencia exitosa</p>
+              <dl>
+                <dt>Monto</dt>
+                <dd>
+                  <strong>{{ comprobante.monto | currency }}</strong>
+                </dd>
+                <dt>Fecha</dt>
+                <dd>{{ comprobante.fecha }}</dd>
+                <dt>Comprobante</dt>
+                <dd>{{ comprobante.numero }}</dd>
+              </dl>
+              <p>Desde: Cta. Ahorros {{ comprobante.desde }}</p>
+              <p>Para: Comercial Don Diego</p>
+              <p>
+                {{ comprobante.cuenta.banco }} · {{ comprobante.cuenta.tipo }}
+                {{ comprobante.cuenta.numero }}
+              </p>
+              <p class="pie">Imagen subida por el cliente</p>
+            </div>
+            <!-- BACKEND: sin función todavía, falta la foto real -->
+            <button type="button" class="ampliar">
+              <app-icono nombre="ojo" />
+              Ver imagen completa
+            </button>
+          </div>
+
+          <div class="datos">
+            <dl>
+              <dt>Monto del pedido</dt>
+              <dd>{{ pedido.total | currency }}</dd>
+              <dt>En comprobante</dt>
+              <dd [class]="comprobante.monto === pedido.total ? 'bien' : 'mal'">
+                {{ comprobante.monto | currency }} ·
+                {{ comprobante.monto === pedido.total ? 'coincide' : 'no coincide' }}
+              </dd>
+              <dt>Cuenta destino</dt>
+              <dd>{{ comprobante.cuenta.banco }} · {{ comprobante.cuenta.numero }}</dd>
+              <dt>N.º de comprobante</dt>
+              <dd>{{ comprobante.numero }}</dd>
+              <dt>Enviado</dt>
+              <dd>Hoy {{ comprobante.enviado }} · hace {{ comprobante.haceMinutos }} min</dd>
+              <!-- BACKEND: el plazo no está en la base de datos; aquí son 24 h desde el pedido.
+                   «Hoy» y «mañana» son fijos -->
+              <dt>Plazo</dt>
+              <dd>Hasta mañana {{ pedido.hora }}</dd>
+            </dl>
+
+            @if (repetido(); as repetido) {
+              <p class="aviso mal">
+                <app-icono nombre="alerta" />
+                <span
+                  >Este número de comprobante ya se usó en el
+                  <a [routerLink]="['/pedidos', repetido.numero]">pedido #{{ repetido.numero }}</a
+                  >.</span
+                >
+              </p>
+            } @else {
+              <p class="aviso bien">
+                <app-icono nombre="listo" />
+                Este número de comprobante no se ha usado en otro pedido.
+              </p>
+            }
+
+            <label for="motivo">Motivo de rechazo (si no se aprueba)</label>
+            <!-- 250 es lo que admite la columna observacion de la tabla pago -->
+            <textarea
+              #campo
+              id="motivo"
+              rows="3"
+              maxlength="250"
+              placeholder="Ej.: el monto no llegó a la cuenta"
+              [value]="motivo()"
+              [attr.aria-invalid]="faltaMotivo() || null"
+              [attr.aria-describedby]="faltaMotivo() ? 'falta-motivo' : null"
+              (input)="motivo.set(campo.value); faltaMotivo.set(false)"
+            ></textarea>
+            @if (faltaMotivo()) {
+              <p id="falta-motivo" class="mal">Escribe el motivo para poder rechazarla.</p>
+            }
+
+            <div class="acciones">
+              <button type="button" class="boton claro rojo" (click)="rechazar(pedido, campo)">
+                <app-icono nombre="cerrar" />
+                Rechazar
+              </button>
+              <button type="button" class="boton verde" (click)="aprobar(pedido)">
+                <app-icono nombre="listo" />
+                Aprobar y confirmar pedido
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    } @else if (!resultado()) {
+      <div class="vacio">
+        <p>No hay transferencias por verificar.</p>
+      </div>
+    }
+  </section>
+</div>

@@ -1,0 +1,179 @@
+<!-- Aquí se dibuja el detalle al pulsar el ojito -->
+<router-outlet (activate)="detalleAbierto.set(true)" (deactivate)="detalleAbierto.set(false)" />
+
+<div [hidden]="detalleAbierto()">
+  <header class="cabecera">
+    <div>
+      <h1>Pedidos</h1>
+      <p class="subtitulo">Pedidos de la sucursal seleccionada. Se actualiza en tiempo real.</p>
+    </div>
+    <!-- BACKEND: sin función todavía, igual que el filtro «Hoy» -->
+    <button type="button" class="boton claro">
+      <app-icono nombre="descargar" />
+      Exportar
+    </button>
+  </header>
+
+  <div class="pestanas" role="group" aria-label="Filtrar por estado">
+    @for (pestana of pestanas(); track pestana.texto) {
+      <button
+        type="button"
+        [attr.aria-pressed]="estado() === pestana.estado"
+        (click)="estado.set(pestana.estado)"
+      >
+        {{ pestana.texto }}
+        <span>{{ pestana.cantidad }}</span>
+      </button>
+    }
+  </div>
+
+  <div class="filtros">
+    <label class="filtro buscar">
+      <app-icono nombre="buscar" />
+      <input
+        #buscador
+        type="search"
+        placeholder="Buscar por número, cliente o teléfono"
+        aria-label="Buscar por número, cliente o teléfono"
+        (input)="texto.set(buscador.value)"
+      />
+    </label>
+    <button type="button" class="filtro">
+      <app-icono nombre="calendario" />
+      Hoy
+      <app-icono nombre="abajo" />
+    </button>
+    <label class="filtro">
+      <app-icono nombre="tarjeta" />
+      <select #pago aria-label="Método de pago" (change)="metodo.set(pago.value)">
+        <option value="">Método de pago</option>
+        <option value="EFECTIVO">Contra entrega</option>
+        <option value="TRANSFERENCIA">Transferencia</option>
+        <option value="TARJETA">Tarjeta</option>
+      </select>
+    </label>
+    <label class="filtro">
+      <app-icono nombre="camion" />
+      <select #tipo aria-label="Tipo de entrega" (change)="entrega.set(tipo.value)">
+        <option value="">Tipo de entrega</option>
+        <option value="DOMICILIO">Domicilio</option>
+        <option value="RETIRO">Retiro</option>
+      </select>
+    </label>
+  </div>
+
+  <section class="tarjeta" aria-label="Lista de pedidos">
+    <div class="tabla">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">
+              <input
+                #todos
+                type="checkbox"
+                aria-label="Marcar todos los pedidos de esta página"
+                [checked]="todosMarcados()"
+                (change)="marcarVisibles(todos.checked)"
+              />
+            </th>
+            <th scope="col">Pedido</th>
+            <th scope="col">Cliente</th>
+            <th scope="col">Fecha</th>
+            <th scope="col">Entrega</th>
+            <th scope="col">Pago</th>
+            <th scope="col" class="numero">Total</th>
+            <th scope="col">Estado</th>
+            <th scope="col"><span class="solo-lector">Ver</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (pedido of visibles(); track pedido.numero) {
+            <tr>
+              <td>
+                <input
+                  #uno
+                  type="checkbox"
+                  [attr.aria-label]="'Marcar el pedido ' + pedido.numero"
+                  [checked]="marcados().has(pedido.numero)"
+                  (change)="marcar([pedido.numero], uno.checked)"
+                />
+              </td>
+              <td>
+                <strong>#{{ pedido.numero }}</strong>
+              </td>
+              <td>{{ pedido.cliente.nombres }} {{ pedido.cliente.apellidos.split(' ')[0] }}</td>
+              <!-- BACKEND: «Hoy» es fijo; con la fecha real hay que calcularlo -->
+              <td class="suave">Hoy {{ pedido.hora }}</td>
+              <td>
+                <span class="con-icono">
+                  <app-icono [nombre]="pedido.domicilio ? 'camion' : 'sucursal'" />
+                  {{ pedido.domicilio ? 'Domicilio' : 'Retiro' }}
+                </span>
+              </td>
+              <td>
+                <span class="con-icono">
+                  <app-icono [nombre]="metodos[pedido.metodoPago].icono" />
+                  {{ metodos[pedido.metodoPago].texto }}
+                </span>
+              </td>
+              <td class="numero">
+                <strong>{{ pedido.total | currency }}</strong>
+              </td>
+              <td><app-estado-pedido [estado]="pedido.estado" /></td>
+              <td>
+                <a
+                  class="ver"
+                  [routerLink]="['/pedidos', pedido.numero]"
+                  [attr.aria-label]="'Ver el pedido ' + pedido.numero"
+                >
+                  <app-icono nombre="ojo" />
+                </a>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="9" class="vacio">Ningún pedido coincide con lo que buscas.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (visibles().length) {
+      <footer>
+        <p class="suave" aria-live="polite">
+          Mostrando {{ desde() + 1 }}–{{ desde() + visibles().length }} de
+          {{ filtrados().length }} pedidos
+        </p>
+        <nav aria-label="Páginas de pedidos">
+          <button
+            type="button"
+            aria-label="Página anterior"
+            [disabled]="pagina() === 1"
+            (click)="pagina.set(pagina() - 1)"
+          >
+            <app-icono nombre="anterior" />
+          </button>
+          @for (numero of paginas(); track numero) {
+            <button
+              type="button"
+              [attr.aria-label]="'Página ' + numero"
+              [attr.aria-current]="numero === pagina() ? 'page' : null"
+              (click)="pagina.set(numero)"
+            >
+              {{ numero }}
+            </button>
+          }
+          <button
+            type="button"
+            aria-label="Página siguiente"
+            [disabled]="pagina() === paginas().length"
+            (click)="pagina.set(pagina() + 1)"
+          >
+            <app-icono nombre="siguiente" />
+          </button>
+        </nav>
+      </footer>
+    }
+  </section>
+</div>

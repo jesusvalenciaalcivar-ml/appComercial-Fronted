@@ -1,0 +1,105 @@
+<!-- ========== Menú lateral: fijo en computadora, se abre con ☰ en el celular ========== -->
+<aside #lateral id="menu-lateral" class="lateral" [class.abierto]="menuAbierto()">
+  <!-- Logo temporal, igual que en el login: cuando tengas public/logo.png cámbialo por
+       <img class="logo-imagen" src="logo.png" alt="Comercial Don Diego, productos de calidad" /> -->
+  <div class="logo" role="img" aria-label="Comercial Don Diego, productos de calidad">
+    <span class="logo-pastilla">COMERCIAL</span>
+    <span class="logo-nombre">DON DIEGO</span>
+    <span class="logo-lema">Productos de calidad...</span>
+  </div>
+
+  <nav aria-label="Menú principal">
+    <a
+      routerLink="/"
+      routerLinkActive="activo"
+      ariaCurrentWhenActive="page"
+      [routerLinkActiveOptions]="{ exact: true }"
+      (click)="menuAbierto.set(false)"
+    >
+      <app-icono nombre="inicio" />
+      Dashboard
+    </a>
+    @for (seccion of menu; track seccion.titulo) {
+      <p class="seccion">{{ seccion.titulo }}</p>
+      @for (item of seccion.items; track item.ruta) {
+        <a
+          [routerLink]="item.ruta"
+          routerLinkActive="activo"
+          ariaCurrentWhenActive="page"
+          (click)="menuAbierto.set(false)"
+        >
+          <app-icono [nombre]="item.icono" />
+          {{ item.texto }}
+          @if (contador(item); as contador) {
+            <span class="contador" [class.amarillo]="item.amarillo">{{ contador }}</span>
+          }
+        </a>
+      }
+    }
+  </nav>
+</aside>
+
+@if (menuAbierto()) {
+  <div class="fondo" (click)="menuAbierto.set(false)"></div>
+}
+
+<!-- ========== Barra de arriba y la página que esté abierta ========== -->
+<div class="contenido">
+  <!-- «Tu sesión se cerrará en menos de 5 minutos…» -->
+  <app-aviso-sesion />
+
+  <header class="barra">
+    <button
+      #botonMenu
+      type="button"
+      class="boton-menu"
+      aria-label="Abrir menú"
+      aria-controls="menu-lateral"
+      [attr.aria-expanded]="menuAbierto()"
+      (click)="abrirMenu()"
+    >
+      <app-icono nombre="menu" />
+    </button>
+
+    <!-- BACKEND: sin función todavía. Faltan las rutas de sucursales, búsqueda y notificaciones;
+         «Matriz El Carmen» y el punto rojo de la campana son fijos -->
+    <button type="button" class="sucursal">
+      <app-icono nombre="sucursal" />
+      <span class="recortar">Matriz El Carmen</span>
+      <app-icono nombre="abajo" />
+    </button>
+    <label class="buscar">
+      <app-icono nombre="buscar" />
+      <input
+        type="search"
+        placeholder="Buscar pedido, producto o cliente..."
+        aria-label="Buscar pedido, producto o cliente"
+      />
+    </label>
+    <button type="button" class="campana" aria-label="Notificaciones">
+      <app-icono nombre="campana" />
+      <span class="punto"></span>
+    </button>
+
+    <!-- popover: el navegador lo cierra solo al hacer clic fuera o pulsar Escape -->
+    <button type="button" class="usuario" popovertarget="menu-usuario">
+      <span class="avatar" aria-hidden="true">{{ iniciales() }}</span>
+      <span class="datos">
+        <strong>{{ nombre() }}</strong>
+        <small>{{ rol() }}</small>
+      </span>
+      <app-icono nombre="abajo" />
+    </button>
+    <div id="menu-usuario" class="menu-usuario" popover>
+      <button type="button" (click)="auth.salir()">
+        <app-icono nombre="salir" />
+        Cerrar sesión
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Aquí se dibuja la página de cada ruta -->
+    <router-outlet />
+  </main>
+</div>

@@ -1,0 +1,164 @@
+<header class="cabecera">
+  <div>
+    <h1>{{ saludo }}, {{ nombre() }}</h1>
+    <p class="subtitulo fecha">{{ fecha }} · {{ sucursal }}</p>
+  </div>
+  <a class="boton" routerLink="/pedidos">
+    <app-icono nombre="documento" />
+    Ver pedidos
+  </a>
+</header>
+
+<!-- ========== Las cuatro tarjetas de arriba ========== -->
+<section class="resumen" aria-label="Resumen de hoy">
+  <article class="tarjeta kpi">
+    <span class="icono verde"><app-icono nombre="dinero" /></span>
+    <div>
+      <h2>Ventas de hoy</h2>
+      <p class="valor">{{ resumen.ventasHoy | currency }}</p>
+      <!-- BACKEND: el día y el signo + son fijos; con datos reales dependen de hoy -->
+      <p class="nota verde">+{{ resumen.variacion }}% vs. sábado pasado</p>
+    </div>
+  </article>
+  <article class="tarjeta kpi">
+    <span class="icono azul"><app-icono nombre="documento" /></span>
+    <div>
+      <h2>Pedidos de hoy</h2>
+      <p class="valor">{{ resumen.pedidosHoy }}</p>
+      <p class="nota">{{ resumen.pedidosEnCurso }} en curso ahora</p>
+    </div>
+  </article>
+  <article class="tarjeta kpi">
+    <span class="icono ambar"><app-icono nombre="banco" /></span>
+    <div>
+      <h2>Comprobantes por verificar</h2>
+      <p class="valor">{{ porVerificar().length }}</p>
+      @if (minutosMasAntiguo(); as minutos) {
+        <p class="nota rojo">El más antiguo hace {{ minutos }} min</p>
+      }
+    </div>
+  </article>
+  <article class="tarjeta kpi">
+    <span class="icono rojo"><app-icono nombre="alerta" /></span>
+    <div>
+      <h2>Productos con stock bajo</h2>
+      <p class="valor">{{ resumen.stockBajo }}</p>
+      <p class="nota rojo">{{ resumen.sinStock }} sin stock</p>
+    </div>
+  </article>
+</section>
+
+<div class="fila">
+  <section class="tarjeta">
+    <header class="tarjeta-cabecera">
+      <h2>Ventas de los últimos 7 días</h2>
+      <!-- BACKEND: sin función todavía, falta la ruta de ventas por rango -->
+      <div class="rango">
+        <button type="button" class="activo" aria-pressed="true">7 días</button>
+        <button type="button" aria-pressed="false">30 días</button>
+      </div>
+    </header>
+    <div class="grafico">
+      <div class="eje" aria-hidden="true">
+        @for (marca of marcas; track marca) {
+          <span>{{ marca | currency: 'USD' : 'symbol' : '1.0-0' }}</span>
+        }
+      </div>
+      <!-- Una lista: el lector de pantalla lee cada día con su total -->
+      <ul class="barras">
+        @for (venta of ventas; track venta.dia) {
+          <li>
+            <span class="pista">
+              <span class="barra" [style.height.%]="(venta.total / tope) * 100">
+                <span class="monto">{{ venta.total | currency }}</span>
+              </span>
+            </span>
+            <span class="dia">{{ venta.dia }}</span>
+          </li>
+        }
+      </ul>
+      <dl class="totales">
+        <dt>Total semana</dt>
+        <dd>{{ totales.total | currency }}</dd>
+        <dt>Ticket promedio</dt>
+        <dd>{{ totales.ticketPromedio | currency }}</dd>
+        <dt>Pedidos</dt>
+        <dd>{{ totales.pedidos }}</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <header class="tarjeta-cabecera">
+      <h2>Pedidos en curso</h2>
+      <a routerLink="/pedidos">Ver todos</a>
+    </header>
+    <ul class="lista">
+      @for (fila of enCurso; track fila.estado) {
+        <li>
+          <app-estado-pedido [estado]="fila.estado" />
+          <strong>{{ fila.cantidad }}</strong>
+        </li>
+      }
+    </ul>
+  </section>
+</div>
+
+<div class="fila">
+  <section class="tarjeta">
+    <header class="tarjeta-cabecera">
+      <h2>Últimos pedidos</h2>
+      <a routerLink="/pedidos">Ver todos</a>
+    </header>
+    <div class="tabla">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Pedido</th>
+            <th scope="col">Cliente</th>
+            <th scope="col">Hora</th>
+            <th scope="col">Entrega</th>
+            <th scope="col" class="numero">Total</th>
+            <th scope="col">Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (pedido of pedidos; track pedido.numero) {
+            <tr>
+              <td>
+                <strong>#{{ pedido.numero }}</strong>
+              </td>
+              <td>{{ pedido.cliente }}</td>
+              <td class="suave">{{ pedido.hora }}</td>
+              <td>{{ pedido.entrega }}</td>
+              <td class="numero">
+                <strong>{{ pedido.total | currency }}</strong>
+              </td>
+              <td>
+                <app-estado-pedido [estado]="pedido.estado" />
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <header class="tarjeta-cabecera">
+      <h2>Alertas de inventario</h2>
+      <span class="contador">{{ alertas.length }}</span>
+    </header>
+    <ul class="lista alertas">
+      @for (alerta of alertas; track alerta.producto) {
+        <li [class.urgente]="alerta.urgente">
+          <app-icono [nombre]="alerta.vence ? 'calendario' : 'alerta'" />
+          <div>
+            <strong>{{ alerta.producto }}</strong>
+            <small>{{ alerta.detalle }}</small>
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+</div>

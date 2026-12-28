@@ -1,0 +1,264 @@
+.columnas {
+  display: grid;
+  grid-template-columns: 21rem minmax(0, 1fr);
+  gap: 1rem;
+  /* Las dos tarjetas llegan casi al final de la pantalla, como en el diseño */
+  min-height: calc(100dvh - 12rem);
+}
+
+dl,
+dd,
+p {
+  margin: 0;
+}
+
+small {
+  color: var(--color-texto-suave);
+  font-size: 0.75rem;
+}
+
+.dato.amarillo {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.bien {
+  color: #1e7e34;
+}
+
+.mal {
+  color: var(--color-error);
+}
+
+/* ---------- Lista de pendientes ---------- */
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista button {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  padding: 0.875rem 1rem;
+  border: 0;
+  border-bottom: 1px solid var(--color-borde);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lista button:hover {
+  background: var(--color-fondo);
+}
+
+.lista button[aria-current] {
+  background: #e6f0fc;
+}
+
+.lista button:focus-visible {
+  outline-offset: -2px;
+}
+
+.foto {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 0.5rem;
+  background: #fff;
+  color: var(--color-marca);
+}
+
+.quien {
+  display: grid;
+  flex: 1;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+/* ---------- Comprobante y datos ---------- */
+.detalle {
+  display: flex;
+  flex-direction: column;
+}
+
+.revision {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 1.25rem;
+  padding: 1.25rem;
+}
+
+.imagen {
+  padding: 1.25rem;
+  border-radius: 0.5rem;
+  background: #e9eef5;
+  text-align: center;
+}
+
+.recibo {
+  max-width: 20rem;
+  margin: 0 auto 1rem;
+  padding: 1.25rem;
+  border-radius: 0.5rem;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(15 30 61 / 15%);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.75rem;
+  text-align: left;
+}
+
+.recibo p + p {
+  margin-top: 0.625rem;
+}
+
+.recibo .exito {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  color: #1e7e34;
+  font-family: system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.recibo dl {
+  margin: 0.75rem 0;
+  padding: 0.75rem 0;
+  border: dashed var(--color-borde);
+  border-width: 1px 0;
+}
+
+.recibo .pie {
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--color-borde);
+  color: var(--color-texto-suave);
+  text-align: center;
+}
+
+.ampliar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border: 0;
+  background: none;
+  color: var(--color-marca);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.625rem 1rem;
+}
+
+dd {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.datos {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.85rem;
+}
+
+.datos dt {
+  color: var(--color-texto-suave);
+}
+
+.datos dd {
+  font-weight: 700;
+}
+
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: #e4f4e7;
+}
+
+.aviso.mal {
+  background: #fdeaea;
+}
+
+.aviso a {
+  color: inherit;
+  font-weight: 700;
+}
+
+label {
+  margin-bottom: 0.375rem;
+  color: var(--color-texto-suave);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+textarea {
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 0.5rem;
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+
+textarea[aria-invalid] {
+  border-color: var(--color-error);
+}
+
+#falta-motivo {
+  margin-top: 0.375rem;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 1.25rem;
+}
+
+.vacio {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  padding: 4rem 1.25rem;
+  text-align: center;
+}
+
+@media (max-width: 1279.98px) {
+  .revision {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .columnas {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  /* Con muchas pendientes, la elegida queda a la vista justo debajo */
+  .lista {
+    max-height: 14rem;
+    overflow-y: auto;
+  }
+}

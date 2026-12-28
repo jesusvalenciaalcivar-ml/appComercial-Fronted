@@ -1,0 +1,160 @@
+/* Lo que comparten las páginas del panel: título, botones, tarjetas y tablas.
+   Cada página lo suma en su styleUrls; así no se mezcla con el login */
+.cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.subtitulo {
+  margin: 0.25rem 0 0;
+  color: var(--color-texto-suave);
+  font-size: 0.8rem;
+}
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: var(--color-marca);
+  color: #fff;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.boton:hover {
+  background: #0f4f9a;
+}
+
+.boton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.boton.claro {
+  border-color: var(--color-borde);
+  background: #fff;
+  color: var(--color-texto);
+}
+
+.boton.claro:hover {
+  background: var(--color-fondo);
+}
+
+.boton.rojo {
+  border-color: #f3b4b8;
+  color: #c41a24;
+}
+
+.boton.verde {
+  background: #1e7e34;
+}
+
+.boton.verde:hover {
+  background: #186a2b;
+}
+
+.tarjeta {
+  border: 1px solid var(--color-borde);
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.tarjeta-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.875rem 1.25rem;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.tarjeta-cabecera a {
+  color: var(--color-marca);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tarjeta-cabecera a:hover {
+  text-decoration: underline;
+}
+
+.dato {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: #eef1f5;
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tabla {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+th {
+  padding: 0.6rem 1.25rem;
+  background: #f7f9fc;
+  color: var(--color-texto-suave);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+td {
+  padding: 0.75rem 1.25rem;
+  border-top: 1px solid var(--color-borde);
+  white-space: nowrap;
+}
+
+th.numero,
+td.numero {
+  text-align: right;
+}
+
+.suave {
+  color: var(--color-texto-suave);
+}
+
+@media (max-width: 639.98px) {
+  .cabecera {
+    flex-direction: column;
+  }
+
+  th,
+  td {
+    padding-inline: 0.75rem;
+  }
+}
