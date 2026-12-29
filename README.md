@@ -687,6 +687,7 @@ Son Sucursales, Usuarios y roles, y Configuración. Las formas exactas están en
   "apellidos": "Vera",
   "email": "ana.vera@example.com",
   "rol": "EMPLEADO",
+  // null si es ADMIN: las ve todas
   "sucursalId": "1",
   // null si nunca ha entrado
   "ultimoAcceso": "2026-12-29T09:12:00-05:00",
@@ -710,8 +711,8 @@ Son Sucursales, Usuarios y roles, y Configuración. Las formas exactas están en
 
 1. **Todas estas rutas son solo para el rol `ADMIN`.** Hoy el menú también se las muestra a un
    `EMPLEADO`: falta decidir si se esconden, pero lo que protege es que el backend responda 403.
-2. **Un empleado solo ve su sucursal.** La pantalla lo promete, y hay que cumplirlo en los pedidos, el
-   stock, los lotes y los movimientos.
+2. **Un empleado solo ve su sucursal**, y siempre tiene una. Hay que cumplirlo en los pedidos, el stock,
+   los lotes y los movimientos. Un administrador las ve todas: su `sucursal_id` es `null`.
 3. **El envío lo calcula el backend** con las reglas de la sucursal, igual que `costoDeEnvio`, en
    `sucursal.ts`. No acepta pedidos por debajo del mínimo, más lejos del radio, ni en una sucursal que
    no recibe pedidos.
@@ -734,7 +735,6 @@ Son Sucursales, Usuarios y roles, y Configuración. Las formas exactas están en
 
 ### Lo que falta en la base de datos
 
-- **La sucursal de cada usuario:** `usuario` no tiene esa columna.
 - **Quién cambió** una cuenta bancaria, y cuándo.
 
 ### En el panel

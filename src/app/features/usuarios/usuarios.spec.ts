@@ -60,13 +60,15 @@ describe('Usuarios y roles', () => {
     [...ventana().querySelectorAll('.rango button')].map(
       (boton) => texto(boton) + (boton.getAttribute('aria-pressed') === 'true' ? ' (elegido)' : ''),
     );
+  const sucursal = () => {
+    const lista = ventana().querySelector<HTMLSelectElement>('#sucursal')!;
+    return texto(lista.selectedOptions[0]) + (lista.disabled ? ' (fija)' : '');
+  };
   const interruptor = (nombre: string) =>
     html.querySelector<HTMLInputElement>(`[aria-label="${nombre} activo"]`)!;
 
   it('muestra a quien inició sesión', () => {
-    expect(filas()).toEqual([
-      'CMCarlos Moreiracarlos@example.com | Administrador | Matriz El Carmen | Ahora',
-    ]);
+    expect(filas()).toEqual(['CMCarlos Moreiracarlos@example.com | Administrador | Todas | Ahora']);
   });
 
   it('nadie puede apagarse ni quitarse el rol a sí mismo', async () => {
@@ -83,7 +85,11 @@ describe('Usuarios y roles', () => {
     expect(texto(ventana().querySelector('.explicacion'))).toContain('No puedes cambiar tu propio');
     await llenar({ nombres: 'Carlos' });
     await pulsar('Guardar cambios');
-    expect(servicio.usuarios()[0]).toMatchObject({ nombres: 'Carlos', rol: 'ADMIN' });
+    expect(servicio.usuarios()[0]).toMatchObject({
+      nombres: 'Carlos',
+      rol: 'ADMIN',
+      sucursalId: null,
+    });
   });
 
   it('invita a otra persona, que sí se puede apagar', async () => {
@@ -117,10 +123,17 @@ describe('Usuarios y roles', () => {
     expect(servicio.usuarios()[1].activo).toBe(false);
     expect(aviso()).toBe('Ana Vera ya no puede entrar al panel.');
 
-    // Y también se le puede cambiar el rol, sin que cambie lo demás
+    // Y también se le puede cambiar el rol: un administrador ve todas las sucursales
     await pulsar('Editar a Ana Vera');
+    expect(sucursal()).toBe('Sucursal Centro');
+    await pulsar('Administrador');
+    expect(sucursal()).toBe('Todas (fija)');
+    // Si fue un error, vuelve la que tenía
+    await pulsar('Empleado');
+    expect(sucursal()).toBe('Sucursal Centro');
     await pulsar('Administrador');
     await pulsar('Guardar cambios');
-    expect(servicio.usuarios()[1]).toMatchObject({ rol: 'ADMIN', sucursalId: 's2', activo: false });
+    expect(servicio.usuarios()[1]).toMatchObject({ rol: 'ADMIN', sucursalId: null, activo: false });
+    expect(filas()[1]).toContain('| Administrador | Todas |');
   });
 });

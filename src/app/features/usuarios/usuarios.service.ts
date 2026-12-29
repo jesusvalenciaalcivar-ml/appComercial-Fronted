@@ -4,8 +4,8 @@ import { SucursalesService } from '../../shared/sucursales/sucursales.service';
 
 /** Una persona que puede entrar al panel (tabla usuario, con rol ADMIN o EMPLEADO) */
 export interface UsuarioDelPanel extends Usuario {
-  /** BACKEND: no tiene columna todavía. A qué sucursal pertenece */
-  sucursalId: string;
+  /** sucursal_id. null en un ADMIN, que las ve todas; un EMPLEADO siempre tiene una y solo ve esa */
+  sucursalId: string | null;
   /** ultimo_acceso, como «2026-12-29T09:12:00-05:00»; null si nunca ha entrado */
   ultimoAcceso: string | null;
   /** Apagado, no puede entrar */
@@ -24,7 +24,16 @@ export class UsuariosService {
   private readonly yo = inject(AuthService).usuario();
   private readonly matriz = inject(SucursalesService).sucursales()[0];
   private readonly lista = signal<UsuarioDelPanel[]>(
-    this.yo ? [{ ...this.yo, sucursalId: this.matriz.id, ultimoAcceso: null, activo: true }] : [],
+    this.yo
+      ? [
+          {
+            ...this.yo,
+            sucursalId: this.yo.rol === 'ADMIN' ? null : this.matriz.id,
+            ultimoAcceso: null,
+            activo: true,
+          },
+        ]
+      : [],
   );
   readonly usuarios = this.lista.asReadonly();
 

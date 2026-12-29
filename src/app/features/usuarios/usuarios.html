@@ -134,11 +134,17 @@
           </div>
           <div class="campo">
             <label for="sucursal">Sucursal</label>
-            <select id="sucursal" formControlName="sucursalId">
-              @for (sucursal of sucursales(); track sucursal.id) {
-                <option [value]="sucursal.id">{{ sucursal.nombre }}</option>
-              }
-            </select>
+            @if (campos.rol.value === 'ADMIN') {
+              <select id="sucursal" disabled>
+                <option>Todas</option>
+              </select>
+            } @else {
+              <select id="sucursal" formControlName="sucursalId">
+                @for (sucursal of sucursales(); track sucursal.id) {
+                  <option [value]="sucursal.id">{{ sucursal.nombre }}</option>
+                }
+              </select>
+            }
           </div>
         </div>
         @if (!abierta.original) {

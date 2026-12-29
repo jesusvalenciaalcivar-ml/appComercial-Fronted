@@ -48,7 +48,10 @@ export class Usuarios {
         soyYo,
         nombre: nombreCorto(usuario),
         rol: nombreDelRol(usuario.rol),
-        sucursal: this.sucursales().find(({ id }) => id === usuario.sucursalId)?.nombre ?? '—',
+        sucursal:
+          usuario.sucursalId === null
+            ? 'Todas'
+            : (this.sucursales().find(({ id }) => id === usuario.sucursalId)?.nombre ?? '—'),
         acceso: soyYo ? 'Ahora' : usuario.ultimoAcceso ? cuando(usuario.ultimoAcceso) : 'Nunca',
       };
     }),
@@ -151,7 +154,7 @@ export class Usuarios {
       // La base de datos solo acepta correos en minúsculas
       email: datos.email.trim().toLowerCase(),
       rol: datos.rol,
-      sucursalId: datos.sucursalId,
+      sucursalId: datos.rol === 'ADMIN' ? null : datos.sucursalId,
     };
     // BACKEND: esperar la respuesta; si falla, no cerrar la ventana. Al invitar, el aviso será «Se
     // envió la invitación a …»: hoy no lo dice porque el correo todavía no sale
