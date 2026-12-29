@@ -1,0 +1,90 @@
+<header class="cabecera">
+  <div>
+    <h1>Ofertas</h1>
+    <!-- BACKEND: ese descuento lo calcula el backend al vender, nunca el navegador -->
+    <p class="subtitulo">
+      Si un producto está en dos ofertas a la vez, se aplica la de mayor descuento.
+    </p>
+  </div>
+  <a class="boton primario" routerLink="/ofertas/nueva">
+    <app-icono nombre="mas" />
+    Nueva oferta
+  </a>
+</header>
+
+@if (aviso) {
+  <p class="hecho" role="status">{{ aviso }}</p>
+}
+
+<div class="pestanas" role="group" aria-label="Filtrar por estado">
+  @for (pestana of pestanas(); track pestana.texto) {
+    <button
+      type="button"
+      [attr.aria-pressed]="estado() === pestana.estado"
+      (click)="estado.set(pestana.estado)"
+    >
+      {{ pestana.texto }}
+      <span>{{ pestana.cantidad }}</span>
+    </button>
+  }
+</div>
+
+<ul class="ofertas">
+  @for (fila of visibles(); track fila.oferta.id) {
+    @let oferta = fila.oferta;
+    @let finalizada = fila.estado === 'FINALIZADA';
+    <li class="tarjeta">
+      <div class="cartel" [attr.data-color]="finalizada ? 'gris' : oferta.color" aria-hidden="true">
+        @if (oferta.banner) {
+          <img [src]="oferta.banner" alt="" />
+        } @else {
+          {{ oferta.nombre }}
+          <app-icono [nombre]="oferta.icono" />
+        }
+      </div>
+      <div class="cuerpo">
+        <header>
+          <h2>{{ oferta.nombre }}</h2>
+          <span class="estado" [attr.data-estado]="fila.estado">{{ TEXTOS[fila.estado] }}</span>
+        </header>
+        <p>
+          @if (oferta.tipo === 'PORCENTAJE') {
+            <strong>{{ oferta.valor }}% de descuento</strong> · Porcentaje
+          } @else {
+            <strong>{{ oferta.valor | currency }} menos</strong> · Monto fijo
+          }
+        </p>
+        <p class="suave">
+          <app-icono nombre="calendario" />
+          {{ periodo(oferta) }}
+        </p>
+        <footer>
+          <p class="suave">
+            <app-icono nombre="productos" />
+            {{ oferta.productoIds.length }}
+            {{ oferta.productoIds.length === 1 ? 'producto' : 'productos' }}
+          </p>
+          <input
+            #encendida
+            type="checkbox"
+            role="switch"
+            class="interruptor"
+            [attr.aria-label]="'Oferta ' + oferta.nombre + ' encendida'"
+            [checked]="oferta.encendida && !finalizada"
+            [disabled]="finalizada"
+            (change)="servicio.encender(oferta.id, encendida.checked)"
+          />
+          <a
+            class="boton-fila"
+            [routerLink]="['/ofertas', oferta.id]"
+            [attr.aria-label]="'Editar ' + oferta.nombre"
+          >
+            <app-icono nombre="lapiz" />
+          </a>
+        </footer>
+      </div>
+    </li>
+  } @empty {
+    <li class="suave">No hay ofertas en este estado.</li>
+  }
+</ul>

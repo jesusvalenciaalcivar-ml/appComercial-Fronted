@@ -1,0 +1,182 @@
+<header class="cabecera">
+  <div>
+    <h1>Lotes y vencimientos</h1>
+    <!-- BACKEND: la revisión de las 06:00 todavía no existe; hoy es solo este texto -->
+    <p class="subtitulo">
+      Se vende primero el lote que vence primero. Revisión automática todos los días a las 06:00.
+    </p>
+  </div>
+  <!-- BACKEND: sin función todavía, igual que el de la barra de arriba -->
+  <button type="button" class="boton claro">
+    <app-icono nombre="sucursal" />
+    Matriz El Carmen
+    <app-icono nombre="abajo" />
+  </button>
+</header>
+
+<section class="resumen" aria-label="Resumen de vencimientos">
+  @for (tarjeta of tarjetas(); track tarjeta.titulo) {
+    <article class="tarjeta kpi">
+      <span class="icono" [class]="tarjeta.color"><app-icono nombre="calendario" /></span>
+      <div>
+        <h2>{{ tarjeta.titulo }}</h2>
+        <p class="valor">{{ tarjeta.total }}</p>
+      </div>
+    </article>
+  }
+</section>
+
+<!-- Siempre presente para que el lector de pantalla anuncie la baja -->
+<div role="status">
+  @if (aviso()) {
+    <p #hecho class="hecho" tabindex="-1">{{ aviso() }}</p>
+  }
+</div>
+
+@if (vencidos()[0]; as vencido) {
+  <p class="alerta">
+    <app-icono nombre="alerta" />
+    @if (vencidos().length === 1) {
+      <span>
+        El lote <strong>{{ vencido.lote.codigo }}</strong> de {{ vencido.producto.nombre }}
+        {{ vencio(vencido.dias) }} y tiene {{ decimal(vencido.lote.cantidad) }}
+        {{ vencido.presentacion.unidad.corta }}. Retíralo de la percha y regístralo como baja por
+        caducidad.
+      </span>
+    } @else {
+      <span>
+        Hay <strong>{{ vencidos().length }} lotes vencidos</strong>. Retíralos de la percha y
+        regístralos como baja por caducidad.
+      </span>
+    }
+  </p>
+}
+
+<div class="filtros">
+  <label class="filtro buscar">
+    <app-icono nombre="buscar" />
+    <input
+      #buscador
+      type="search"
+      placeholder="Buscar producto o código de lote"
+      aria-label="Buscar producto o código de lote"
+      (input)="texto.set(buscador.value)"
+    />
+  </label>
+  <label class="filtro">
+    <app-icono nombre="calendario" />
+    <select #deLimite aria-label="Vencen en" (change)="limite.set(+deLimite.value)">
+      <option value="-1">Ya vencidos</option>
+      <option value="7">Vencen en: 7 días</option>
+      <option value="30" selected>Vencen en: 30 días</option>
+      <option value="Infinity">Vencen en: todos</option>
+    </select>
+  </label>
+  <label class="filtro">
+    <app-icono nombre="categorias" />
+    <select #deCategoria aria-label="Categoría" (change)="categoria.set(deCategoria.value)">
+      <option value="">Categoría: todas</option>
+      @for (grupo of servicio.arbol(); track grupo.categoria.id) {
+        <option [value]="grupo.categoria.id">{{ grupo.categoria.nombre }}</option>
+      }
+    </select>
+  </label>
+</div>
+
+<section class="tarjeta" aria-label="Lotes">
+  <div class="tabla">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Producto</th>
+          <th scope="col">Lote</th>
+          <th scope="col">Sucursal</th>
+          <th scope="col" class="numero">Cantidad</th>
+          <th scope="col">Caducidad</th>
+          <th scope="col">Vence</th>
+          <th scope="col"><span class="solo-lector">Qué hacer</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (fila of visibles(); track fila.lote.id) {
+          @let producto = fila.producto;
+          @let lote = fila.lote;
+          <tr>
+            <td>
+              <div class="producto">
+                @let imagen = producto.imagenes[0];
+                <span class="foto" [attr.data-icono]="imagen?.icono">
+                  @if (imagen?.url; as url) {
+                    <img [src]="url" alt="" />
+                  } @else {
+                    <app-icono [nombre]="imagen?.icono ?? 'productos'" />
+                  }
+                </span>
+                <div>
+                  <strong>{{ producto.nombre }}</strong>
+                  <small>{{ fila.presentacion.descripcion }}</small>
+                </div>
+              </div>
+            </td>
+            <td>
+              <strong>{{ lote.codigo }}</strong>
+            </td>
+            <td class="suave">{{ lote.sucursal }}</td>
+            <td class="numero">
+              <strong>{{ cantidad(lote.cantidad, fila.presentacion.unidad) }}</strong>
+            </td>
+            <td>{{ lote.caducidad | date: 'dd/MM/yyyy' }}</td>
+            <td>
+              <span class="dato" [class]="color(fila.dias)">{{ vence(fila.dias) }}</span>
+            </td>
+            <td>
+              @if (fila.dias < 0) {
+                <button
+                  type="button"
+                  class="boton claro rojo"
+                  [attr.aria-label]="'Dar de baja el lote ' + lote.codigo"
+                  (click)="abrir(fila)"
+                >
+                  Dar de baja
+                </button>
+              } @else if (fila.dias <= 7) {
+                <a
+                  class="boton claro"
+                  routerLink="/ofertas/nueva"
+                  [queryParams]="{ producto: producto.id }"
+                  [attr.aria-label]="'Crear oferta de ' + producto.nombre + ', lote ' + lote.codigo"
+                >
+                  <app-icono nombre="ofertas" />
+                  Crear oferta
+                </a>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="vacio">Ningún lote coincide con lo que buscas.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginador [(pagina)]="pagina" [total]="filtrados().length" nombre="lotes" />
+</section>
+
+<!-- ========== Ventana: dar de baja ========== -->
+<dialog #ventana aria-labelledby="titulo-ventana" aria-describedby="detalle-ventana">
+  @if (baja(); as fila) {
+    @let unidad = fila.presentacion.unidad;
+    <h2 id="titulo-ventana">Dar de baja el lote {{ fila.lote.codigo }}</h2>
+    <p id="detalle-ventana" class="suave">
+      {{ fila.producto.nombre }}, {{ fila.presentacion.descripcion }}: {{ vencio(fila.dias) }}. Se
+      restan <strong>{{ decimal(fila.lote.cantidad) }} {{ unidad.corta }}</strong> del stock y ya no
+      se puede deshacer. Retíralo de la percha antes de confirmar.
+    </p>
+    <footer>
+      <button type="button" class="boton claro" (click)="cerrar()">Cancelar</button>
+      <button type="button" class="boton primario" (click)="darDeBaja(fila)">Dar de baja</button>
+    </footer>
+  }
+</dialog>

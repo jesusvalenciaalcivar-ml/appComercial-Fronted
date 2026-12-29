@@ -1,0 +1,223 @@
+<header class="cabecera">
+  <div>
+    <h1>Stock</h1>
+    <p class="subtitulo">
+      Existencias por presentación. El stock cambia con ventas, ingresos y ajustes.
+    </p>
+  </div>
+  <a class="boton primario" routerLink="/movimientos/nuevo">
+    <app-icono nombre="mas" />
+    Ingreso de mercadería
+  </a>
+</header>
+
+@let total = resumen();
+<section class="resumen" aria-label="Resumen del inventario">
+  <article class="tarjeta kpi">
+    <span class="icono azul"><app-icono nombre="productos" /></span>
+    <div>
+      <h2>Presentaciones activas</h2>
+      <p class="valor">{{ total.activas }}</p>
+    </div>
+  </article>
+  <article class="tarjeta kpi">
+    <span class="icono ambar"><app-icono nombre="alerta" /></span>
+    <div>
+      <h2>Bajo el mínimo</h2>
+      <p class="valor">{{ total.bajo }}</p>
+    </div>
+  </article>
+  <article class="tarjeta kpi">
+    <span class="icono rojo"><app-icono nombre="cerrar" /></span>
+    <div>
+      <h2>Sin stock</h2>
+      <p class="valor">{{ total.sinStock }}</p>
+    </div>
+  </article>
+  <article class="tarjeta kpi">
+    <span class="icono verde"><app-icono nombre="dinero" /></span>
+    <div>
+      <h2>Valor del inventario (costo)</h2>
+      <p class="valor">{{ total.valor | currency }}</p>
+      @if (total.sinCosto) {
+        <p class="nota">Falta el costo de {{ total.sinCosto }}</p>
+      }
+    </div>
+  </article>
+</section>
+
+<!-- Siempre presente para que el lector de pantalla anuncie el ajuste -->
+<div role="status">
+  @if (aviso()) {
+    <p class="hecho">{{ aviso() }}</p>
+  }
+</div>
+
+<div class="filtros">
+  <label class="filtro buscar">
+    <app-icono nombre="buscar" />
+    <input
+      #buscador
+      type="search"
+      placeholder="Buscar producto o SKU"
+      aria-label="Buscar producto o SKU"
+      (input)="texto.set(buscador.value)"
+    />
+  </label>
+  <!-- BACKEND: sin función todavía, igual que el de la barra de arriba -->
+  <button type="button" class="filtro">
+    <app-icono nombre="sucursal" />
+    Matriz El Carmen
+    <app-icono nombre="abajo" />
+  </button>
+  <label class="filtro">
+    <app-icono nombre="categorias" />
+    <select #deCategoria aria-label="Categoría" (change)="categoria.set(deCategoria.value)">
+      <option value="">Categoría: todas</option>
+      @for (grupo of servicio.arbol(); track grupo.categoria.id) {
+        <option [value]="grupo.categoria.id">{{ grupo.categoria.nombre }}</option>
+      }
+    </select>
+  </label>
+  <label class="filtro">
+    <select #deEstado aria-label="Estado" (change)="estado.set(deEstado.value)">
+      <option value="">Estado: todos</option>
+      <option value="BAJO">Estado: stock bajo</option>
+      <option value="SIN">Estado: sin stock</option>
+      <option value="NORMAL">Estado: normal</option>
+    </select>
+  </label>
+</div>
+
+<section class="tarjeta" aria-label="Existencias">
+  <div class="tabla">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Producto</th>
+          <th scope="col">SKU</th>
+          <th scope="col" class="numero">Stock</th>
+          <th scope="col" class="numero">Mínimo</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Último movimiento</th>
+          <th scope="col"><span class="solo-lector">Ajustar</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (fila of visibles(); track fila.presentacion.id) {
+          @let producto = fila.producto;
+          @let presentacion = fila.presentacion;
+          <tr>
+            <td>
+              <div class="producto">
+                @let imagen = producto.imagenes[0];
+                <span class="foto" [attr.data-icono]="imagen?.icono">
+                  @if (imagen?.url; as url) {
+                    <img [src]="url" alt="" />
+                  } @else {
+                    <app-icono [nombre]="imagen?.icono ?? 'productos'" />
+                  }
+                </span>
+                <div>
+                  <strong>{{ producto.nombre }}</strong>
+                  <small>{{ presentacion.descripcion }}</small>
+                </div>
+              </div>
+            </td>
+            <td class="suave">{{ presentacion.sku }}</td>
+            <td class="numero">
+              <strong>{{ cantidad(presentacion.stock, presentacion.unidad) }}</strong>
+            </td>
+            <td class="numero suave">{{ cantidad(presentacion.minimo, presentacion.unidad) }}</td>
+            <td>
+              <span class="dato" [attr.data-estado]="fila.estado">
+                @switch (fila.estado) {
+                  @case ('SIN') {
+                    Sin stock
+                  }
+                  @case ('BAJO') {
+                    Stock bajo
+                  }
+                  @default {
+                    Normal
+                  }
+                }
+              </span>
+            </td>
+            <td class="suave">{{ cuando(presentacion.ultimoMovimiento) }}</td>
+            <td>
+              <button
+                type="button"
+                class="boton claro"
+                [attr.aria-label]="'Ajustar ' + producto.nombre + ', ' + presentacion.descripcion"
+                (click)="abrir(producto, presentacion)"
+              >
+                Ajustar
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="vacio">Ninguna presentación coincide con lo que buscas.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginador [(pagina)]="pagina" [total]="filtrados().length" nombre="presentaciones" />
+</section>
+
+<!-- ========== Ventana: ajustar ========== -->
+<dialog #ventana aria-labelledby="titulo-ventana">
+  @if (ajuste(); as abierto) {
+    @let presentacion = abierto.presentacion;
+    <form novalidate [formGroup]="form" (ngSubmit)="guardar(abierto.producto, presentacion)">
+      <h2 id="titulo-ventana">Ajustar stock</h2>
+      <p class="suave">
+        {{ abierto.producto.nombre }}, {{ presentacion.descripcion }}. El sistema dice que hay
+        <strong>{{ cantidad(presentacion.stock, presentacion.unidad) }}</strong>.
+      </p>
+
+      @let errorContado = intentado() ? problemaContado(presentacion) : '';
+      <div class="campo">
+        <label for="contado">Cuánto hay de verdad ({{ presentacion.unidad.corta }})</label>
+        <input
+          id="contado"
+          formControlName="contado"
+          autocomplete="off"
+          [attr.inputmode]="presentacion.unidad.decimales ? 'decimal' : 'numeric'"
+          [attr.aria-invalid]="!!errorContado || null"
+          [attr.aria-describedby]="errorContado ? 'error-contado' : 'diferencia'"
+        />
+        @if (errorContado) {
+          <p id="error-contado" class="error">{{ errorContado }}</p>
+        } @else if (diferencia(presentacion); as texto) {
+          <p id="diferencia" class="suave">Diferencia: {{ texto }}</p>
+        }
+      </div>
+
+      @let sinMotivo = intentado() && !form.value.motivo?.trim();
+      <div class="campo">
+        <label for="motivo">Motivo</label>
+        <input
+          id="motivo"
+          formControlName="motivo"
+          maxlength="250"
+          placeholder="Ej.: conteo, producto dañado"
+          autocomplete="off"
+          [attr.aria-invalid]="sinMotivo || null"
+          [attr.aria-describedby]="sinMotivo ? 'error-motivo' : null"
+        />
+        @if (sinMotivo) {
+          <p id="error-motivo" class="error">Escribe por qué se ajusta.</p>
+        }
+      </div>
+
+      <footer>
+        <button type="button" class="boton claro" (click)="cerrar()">Cancelar</button>
+        <button type="submit" class="boton primario">Guardar ajuste</button>
+      </footer>
+    </form>
+  }
+</dialog>

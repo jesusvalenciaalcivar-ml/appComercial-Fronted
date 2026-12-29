@@ -54,7 +54,8 @@ describe('Detalle del pedido', () => {
   });
 
   it('cada ojito abre su propio pedido, con sus productos y su cliente', async () => {
-    const ojitos = [...html.querySelectorAll<HTMLAnchorElement>('a.ver')];
+    const ojitos = [...html.querySelectorAll<HTMLAnchorElement>('a.boton-fila')];
+    expect(ojitos.length).toBe(10);
     for (const [i, ojito] of ojitos.entries()) {
       const pedido = PEDIDOS[i];
       ojito.click();

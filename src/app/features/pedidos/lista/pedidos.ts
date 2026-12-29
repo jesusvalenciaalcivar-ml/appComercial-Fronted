@@ -3,10 +3,11 @@ import { Component, computed, inject, linkedSignal, signal } from '@angular/core
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { EstadoPedido, EtiquetaEstado } from '../../../shared/estado-pedido/estado-pedido';
 import { Icono } from '../../../shared/icono/icono';
+import { Casillas } from '../../../shared/lista/casillas';
+import { normalizar } from '../../../shared/lista/normalizar';
+import { POR_PAGINA, Paginador } from '../../../shared/lista/paginador';
 import { METODOS } from '../../../shared/pedidos/pedido';
 import { PedidosService } from '../../../shared/pedidos/pedidos.service';
-
-const POR_PAGINA = 10;
 
 // Las pestañas de arriba, en este orden; null muestra todos
 const PESTANAS: { texto: string; estado: EstadoPedido | null }[] = [
@@ -23,9 +24,14 @@ const PESTANAS: { texto: string; estado: EstadoPedido | null }[] = [
 /** La tabla de pedidos, con pestañas por estado, buscador, filtros y páginas */
 @Component({
   selector: 'app-pedidos',
-  imports: [CurrencyPipe, EtiquetaEstado, Icono, RouterLink, RouterOutlet],
+  imports: [CurrencyPipe, EtiquetaEstado, Icono, Paginador, RouterLink, RouterOutlet],
   templateUrl: './pedidos.html',
-  styleUrls: ['../../../shared/pagina.css', './pedidos.css'],
+  styleUrls: [
+    '../../../shared/pagina.css',
+    '../../../shared/pestanas.css',
+    '../../../shared/lista/lista.css',
+    './pedidos.css',
+  ],
 })
 export class Pedidos {
   private readonly pedidos = inject(PedidosService).pedidos;
@@ -66,48 +72,17 @@ export class Pedidos {
   });
 
   private readonly totalPaginas = computed(() => Math.ceil(this.filtrados().length / POR_PAGINA));
-  protected readonly paginas = computed(() =>
-    Array.from({ length: this.totalPaginas() }, (_, i) => i + 1),
-  );
   // Vuelve a la 1 si cambia un filtro o la cantidad de páginas, pero no al avanzar un pedido
   protected readonly pagina = linkedSignal({
     source: () => [this.estado(), this.texto(), this.metodo(), this.entrega(), this.totalPaginas()],
     computation: () => 1,
   });
-  protected readonly desde = computed(() => (this.pagina() - 1) * POR_PAGINA);
   protected readonly visibles = computed(() =>
-    this.filtrados().slice(this.desde(), this.desde() + POR_PAGINA),
+    this.filtrados().slice((this.pagina() - 1) * POR_PAGINA, this.pagina() * POR_PAGINA),
   );
 
-  // Las casillas de cada fila. Todavía no hay ninguna acción para los marcados
-  protected readonly marcados = signal<ReadonlySet<number>>(new Set());
-  protected readonly todosMarcados = computed(
-    () =>
-      this.visibles().length > 0 &&
-      this.visibles().every((pedido) => this.marcados().has(pedido.numero)),
+  // Todavía no hay ninguna acción para los pedidos marcados
+  protected readonly casillas = new Casillas(
+    computed(() => this.visibles().map((pedido) => pedido.numero)),
   );
-
-  protected marcar(numeros: number[], marcado: boolean): void {
-    const marcados = new Set(this.marcados());
-    for (const numero of numeros) {
-      if (marcado) marcados.add(numero);
-      else marcados.delete(numero);
-    }
-    this.marcados.set(marcados);
-  }
-
-  protected marcarVisibles(marcado: boolean): void {
-    this.marcar(
-      this.visibles().map((pedido) => pedido.numero),
-      marcado,
-    );
-  }
-}
-
-// "jose" encuentra a «José» y "0987654321" a «098 765 4321»
-function normalizar(texto: string): string {
-  return texto
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f\s]/g, '')
-    .toLowerCase();
 }

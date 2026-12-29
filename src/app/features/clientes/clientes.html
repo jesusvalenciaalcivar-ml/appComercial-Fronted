@@ -1,0 +1,148 @@
+<header class="cabecera">
+  <div>
+    <h1>Clientes</h1>
+    <p class="subtitulo">
+      {{ clientes.length }} clientes registrados · {{ nuevos }}
+      {{ nuevos === 1 ? 'nuevo' : 'nuevos' }} este mes
+    </p>
+  </div>
+  <!-- BACKEND: sin función todavía. Lleva datos personales: que solo lo pueda pedir un ADMIN -->
+  <button type="button" class="boton claro">
+    <app-icono nombre="descargar" />
+    Exportar
+  </button>
+</header>
+
+<div class="filtros">
+  <label class="filtro buscar">
+    <app-icono nombre="buscar" />
+    <input
+      #buscador
+      type="search"
+      placeholder="Buscar por nombre, correo o teléfono"
+      aria-label="Buscar por nombre, correo o teléfono"
+      (input)="texto.set(buscador.value)"
+    />
+  </label>
+  <label class="filtro">
+    <app-icono nombre="calendario" />
+    <select #deRegistro aria-label="Cuándo se registraron" (change)="desde.set(deRegistro.value)">
+      @for (periodo of periodos; track periodo.texto) {
+        <option [value]="periodo.desde">{{ periodo.texto }}</option>
+      }
+    </select>
+  </label>
+  <label class="filtro">
+    <select #deOrden aria-label="Ordenar" (change)="orden.set($any(deOrden.value))">
+      <option value="total">Ordenar: total comprado</option>
+      <option value="pedidos">Ordenar: más pedidos</option>
+      <option value="ultimo">Ordenar: último pedido</option>
+      <option value="nombre">Ordenar: nombre</option>
+    </select>
+  </label>
+</div>
+
+<section class="tarjeta" aria-label="Lista de clientes">
+  <div class="tabla">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Cliente</th>
+          <th scope="col">Teléfono</th>
+          <th scope="col" class="numero">Pedidos</th>
+          <th scope="col" class="numero">Total comprado</th>
+          <th scope="col" class="numero">Ticket promedio</th>
+          <th scope="col">Último pedido</th>
+          <th scope="col">Estado</th>
+          <th scope="col"><span class="solo-lector">Ver</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (cliente of visibles(); track cliente.id) {
+          @let nombre = cliente.nombres + ' ' + cliente.apellidos;
+          <tr>
+            <td>
+              <div class="producto">
+                <span class="avatar" [attr.data-tono]="tono(cliente.id)" aria-hidden="true"
+                  >{{ cliente.nombres[0] }}{{ cliente.apellidos[0] }}</span
+                >
+                <div>
+                  <strong>{{ nombre }}</strong>
+                  <small>{{ cliente.correo }}</small>
+                </div>
+              </div>
+            </td>
+            <td>{{ cliente.telefono }}</td>
+            <td class="numero">{{ cliente.pedidos }}</td>
+            <td class="numero">
+              <strong>{{ cliente.total | currency }}</strong>
+            </td>
+            <td class="numero suave">
+              {{ cliente.pedidos ? (cliente.total / cliente.pedidos | currency) : '—' }}
+            </td>
+            <td>{{ cliente.ultimoPedido ? cualDia(cliente.ultimoPedido) : '—' }}</td>
+            <td>
+              <span class="dato" [class.verde]="cliente.activo">{{
+                cliente.activo ? 'Activo' : 'Inactivo'
+              }}</span>
+            </td>
+            <td>
+              <button
+                type="button"
+                class="boton-fila"
+                [attr.aria-label]="'Ver a ' + nombre"
+                (click)="abrir(cliente)"
+              >
+                <app-icono nombre="ojo" />
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="8" class="vacio">Ningún cliente coincide con lo que buscas.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginador [(pagina)]="pagina" [total]="filtrados().length" nombre="clientes" />
+</section>
+
+<!-- ========== Ventana: los datos de un cliente ========== -->
+<dialog #ventana aria-labelledby="titulo-ventana">
+  @if (abierto(); as cliente) {
+    <h2 id="titulo-ventana">{{ cliente.nombres }} {{ cliente.apellidos }}</h2>
+    <dl>
+      <dt>Correo</dt>
+      <dd>{{ cliente.correo }}</dd>
+      <dt>Teléfono</dt>
+      <dd>{{ cliente.telefono }}</dd>
+      <dt>Se registró</dt>
+      <dd>{{ cualDia(cliente.registrado) }}</dd>
+      <dt>Ha comprado</dt>
+      <dd>
+        {{ cliente.total | currency }} en {{ cliente.pedidos }}
+        {{ cliente.pedidos === 1 ? 'pedido' : 'pedidos' }}
+      </dd>
+      <dt>Estado</dt>
+      <dd>{{ cliente.activo ? 'Activo' : 'Inactivo' }}</dd>
+    </dl>
+    <h3>Pedidos de hoy</h3>
+    <ul>
+      @for (pedido of susPedidos(); track pedido.numero) {
+        <li>
+          <a [routerLink]="['/pedidos', pedido.numero]">#{{ pedido.numero }}</a>
+          <span class="suave">{{ pedido.hora }}</span>
+          <app-estado-pedido [estado]="pedido.estado" />
+          <strong>{{ pedido.total | currency }}</strong>
+        </li>
+      } @empty {
+        <li class="suave">Hoy no ha hecho ninguno.</li>
+      }
+    </ul>
+    <footer>
+      <button type="button" class="boton claro" (click)="cerrar()">Cerrar</button>
+    </footer>
+  }
+</dialog>

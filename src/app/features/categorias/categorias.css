@@ -1,0 +1,115 @@
+.columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 3fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+/* ---------- Categorías ---------- */
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li:not(:first-child),
+li ul {
+  border-top: 1px solid var(--color-borde);
+}
+
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 1.25rem 0.4rem 0.75rem;
+  font-size: 0.85rem;
+  cursor: grab;
+}
+
+.fila > app-icono {
+  flex-shrink: 0;
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.hija {
+  padding-left: 3.5rem;
+  background: #fafbfd;
+}
+
+/* Donde va a quedar la que se está arrastrando */
+.destino > .fila {
+  outline: 2px dashed var(--color-marca);
+  outline-offset: -2px;
+  background: #e6f0fc;
+}
+
+.flecha {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.flecha app-icono {
+  width: 1rem;
+  height: 1rem;
+  transition: rotate 0.15s;
+}
+
+.flecha[aria-expanded='false'] app-icono {
+  rotate: -90deg;
+}
+
+span.flecha {
+  cursor: inherit;
+}
+
+.nombre {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.cuenta {
+  color: var(--color-texto-suave);
+  font-size: 0.75rem;
+}
+
+/* ---------- Marcas ---------- */
+td {
+  padding-block: 0.4rem;
+}
+
+td:first-child {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+td .boton-fila {
+  margin-left: auto;
+}
+
+@media (max-width: 1279.98px) {
+  .columnas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 639.98px) {
+  .fila {
+    gap: 0.5rem;
+    padding-right: 0.75rem;
+  }
+
+  .hija {
+    padding-left: 2.25rem;
+  }
+}

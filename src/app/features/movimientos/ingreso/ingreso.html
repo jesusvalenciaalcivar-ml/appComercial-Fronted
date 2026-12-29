@@ -1,0 +1,260 @@
+<!-- Sin botón «submit»: un Enter en cualquier campo guardaría el ingreso a medias -->
+<form novalidate [formGroup]="form">
+  <nav class="ruta" aria-label="Ruta">
+    <a routerLink="/movimientos">Movimientos</a> / <span aria-current="page">Nuevo</span>
+  </nav>
+  <header class="cabecera">
+    <h1>Ingreso de mercadería</h1>
+    <div class="acciones">
+      <a class="boton claro" routerLink="/movimientos">Cancelar</a>
+      <button type="button" class="boton primario" (click)="guardar()">
+        <app-icono nombre="listo" />
+        Guardar ingreso
+      </button>
+    </div>
+  </header>
+
+  @let esCompra = form.value.tipo === 'COMPRA';
+  <section class="tarjeta campos" aria-label="Datos del ingreso">
+    <div class="campo">
+      <label for="tipo">Tipo de movimiento</label>
+      <select id="tipo" formControlName="tipo">
+        <option value="COMPRA">{{ TIPOS.COMPRA.nombre }}</option>
+        <option value="AJUSTE_ENTRADA">{{ TIPOS.AJUSTE_ENTRADA.nombre }}</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label for="sucursal">Sucursal</label>
+      <select id="sucursal" formControlName="sucursal">
+        <option>Matriz El Carmen</option>
+      </select>
+    </div>
+    @if (esCompra) {
+      @let sinFactura = intentado() && !form.value.factura?.trim();
+      <div class="campo">
+        <label for="factura">Factura del proveedor</label>
+        <input
+          id="factura"
+          formControlName="factura"
+          maxlength="50"
+          placeholder="001-002-4521"
+          autocomplete="off"
+          [attr.aria-invalid]="sinFactura || null"
+          [attr.aria-describedby]="sinFactura ? 'error-factura' : null"
+        />
+        @if (sinFactura) {
+          <p id="error-factura" class="error">Escribe el número de la factura.</p>
+        }
+      </div>
+    }
+    @let errorFecha = intentado() ? problemaFecha() : '';
+    <div class="campo">
+      <label for="fecha">Fecha</label>
+      <input
+        id="fecha"
+        type="date"
+        formControlName="fecha"
+        [max]="hoy"
+        [attr.aria-invalid]="!!errorFecha || null"
+        [attr.aria-describedby]="errorFecha ? 'error-fecha' : null"
+      />
+      @if (errorFecha) {
+        <p id="error-fecha" class="error">{{ errorFecha }}</p>
+      }
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <header class="tarjeta-cabecera">
+      <h2>Productos</h2>
+      @let sinProductos = intentado() && !productos.length;
+      <label class="filtro buscar">
+        <app-icono nombre="buscar" />
+        <input
+          #buscador
+          id="agregar"
+          type="search"
+          list="opciones"
+          placeholder="Agregar producto por nombre o código…"
+          aria-label="Agregar producto por nombre o código"
+          autocomplete="off"
+          [attr.aria-invalid]="sinProductos || null"
+          aria-describedby="error-productos"
+          (input)="elegido($event, buscador)"
+          (keydown.enter)="agregar(buscador)"
+        />
+        <kbd>Enter</kbd>
+      </label>
+      <datalist id="opciones">
+        @for (opcion of servicio.existencias(); track opcion.presentacion.id) {
+          <option [value]="opcion.presentacion.sku">
+            {{ opcion.producto.nombre }} · {{ opcion.presentacion.descripcion }}
+          </option>
+        }
+      </datalist>
+    </header>
+    <!-- Con textContent queda vacío de verdad cuando no hay error, y no ocupa espacio -->
+    <p
+      id="error-productos"
+      class="error"
+      role="alert"
+      [textContent]="errorBuscador() || (sinProductos ? 'Agrega al menos un producto.' : '')"
+    ></p>
+
+    <div class="tabla">
+      <table formArrayName="productos">
+        <thead>
+          <tr>
+            <th scope="col">Producto</th>
+            <th scope="col">Lote</th>
+            <th scope="col">Caducidad</th>
+            <th scope="col">Cantidad</th>
+            <th scope="col">Costo unitario</th>
+            <th scope="col" class="numero">Subtotal</th>
+            <th scope="col"><span class="solo-lector">Quitar</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (control of productos.controls; track control) {
+            @let datos = fila($index);
+            @let producto = datos.producto;
+            @let unidad = datos.presentacion.unidad;
+            @let problemaDeFila = intentado() ? problema($index) : null;
+            @let idError = 'error-fila-' + $index;
+            <tr [formGroupName]="$index" [attr.data-fila]="$index">
+              <td>
+                <div class="producto">
+                  @let imagen = producto.imagenes[0];
+                  <span class="foto" [attr.data-icono]="imagen?.icono">
+                    @if (imagen?.url; as url) {
+                      <img [src]="url" alt="" />
+                    } @else {
+                      <app-icono [nombre]="imagen?.icono ?? 'productos'" />
+                    }
+                  </span>
+                  <strong>{{ producto.nombre }} · {{ datos.presentacion.descripcion }}</strong>
+                </div>
+              </td>
+              @if (producto.controlaCaducidad) {
+                <td>
+                  <input
+                    formControlName="lote"
+                    aria-label="Lote"
+                    maxlength="50"
+                    autocomplete="off"
+                    [attr.aria-invalid]="problemaDeFila?.campo === 'lote' || null"
+                    [attr.aria-describedby]="problemaDeFila?.campo === 'lote' ? idError : null"
+                  />
+                </td>
+                <td>
+                  <input
+                    type="date"
+                    formControlName="caducidad"
+                    aria-label="Caducidad"
+                    [min]="hoy"
+                    [attr.aria-invalid]="problemaDeFila?.campo === 'caducidad' || null"
+                    [attr.aria-describedby]="problemaDeFila?.campo === 'caducidad' ? idError : null"
+                  />
+                </td>
+              } @else {
+                <td><input disabled value="—" aria-label="Lote" /></td>
+                <td><input disabled value="No aplica" aria-label="Caducidad" /></td>
+              }
+              <td>
+                <span class="medida">
+                  <input
+                    formControlName="cantidad"
+                    class="corto"
+                    [attr.aria-label]="'Cantidad en ' + unidad.nombre"
+                    [attr.inputmode]="unidad.decimales ? 'decimal' : 'numeric'"
+                    autocomplete="off"
+                    [attr.aria-invalid]="problemaDeFila?.campo === 'cantidad' || null"
+                    [attr.aria-describedby]="problemaDeFila?.campo === 'cantidad' ? idError : null"
+                  />
+                  {{ unidad.decimales ? unidad.corta : '' }}
+                </span>
+              </td>
+              <td>
+                <span class="dolares">
+                  <input
+                    formControlName="costo"
+                    aria-label="Costo unitario en dólares"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    [attr.aria-invalid]="problemaDeFila?.campo === 'costo' || null"
+                    [attr.aria-describedby]="problemaDeFila?.campo === 'costo' ? idError : null"
+                  />
+                </span>
+              </td>
+              <td class="numero">
+                <strong>{{ subtotal($index) | currency }}</strong>
+              </td>
+              <td>
+                <button
+                  type="button"
+                  class="boton-fila"
+                  [attr.aria-label]="'Quitar ' + producto.nombre"
+                  (click)="quitar($index)"
+                >
+                  <app-icono nombre="papelera" />
+                </button>
+              </td>
+            </tr>
+            @if (problemaDeFila) {
+              <tr class="fila-error">
+                <td colspan="7">
+                  <p class="error" [id]="idError">{{ problemaDeFila.texto }}</p>
+                </td>
+              </tr>
+            }
+          } @empty {
+            <tr>
+              <td colspan="7" class="vacio">
+                Busca arriba lo que llegó y presiona Enter para agregarlo.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="pie">
+      <p class="suave">
+        @if (conCaducidad(); as nombres) {
+          {{ nombres }}: el lote y la fecha de caducidad son obligatorios.
+        }
+      </p>
+      <p>
+        <span class="suave">
+          {{ productos.length }} {{ productos.length === 1 ? 'producto' : 'productos' }}
+        </span>
+        <strong>Total</strong>
+        <strong class="total">{{ total() | currency }}</strong>
+      </p>
+    </footer>
+  </section>
+
+  @let sinMotivo = intentado() && !esCompra && !form.value.observacion?.trim();
+  <section class="tarjeta cuerpo">
+    <div class="campo">
+      <label for="observacion">{{ esCompra ? 'Observación' : 'Motivo del ajuste' }}</label>
+      <input
+        id="observacion"
+        formControlName="observacion"
+        maxlength="250"
+        autocomplete="off"
+        [attr.aria-invalid]="sinMotivo || null"
+        [attr.aria-describedby]="sinMotivo ? 'error-motivo' : null"
+      />
+      @if (sinMotivo) {
+        <p id="error-motivo" class="error">Escribe por qué se ajusta.</p>
+      }
+    </div>
+  </section>
+
+  <p class="explicacion">
+    <app-icono nombre="ayuda" />
+    Al guardar se suma el stock, se crean o actualizan los lotes y se actualiza el costo de cada
+    presentación con el último costo.
+  </p>
+</form>

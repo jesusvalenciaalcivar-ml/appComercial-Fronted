@@ -1,0 +1,296 @@
+@if (id && !producto) {
+  <h1>No encontramos ese producto</h1>
+  <p class="subtitulo">Puede que lo hayan borrado. Búscalo en la lista.</p>
+  <p><a class="boton" routerLink="/productos">Volver a productos</a></p>
+} @else {
+  <form novalidate [formGroup]="form" (ngSubmit)="guardar()">
+    <nav class="ruta" aria-label="Ruta">
+      <a routerLink="/productos">Productos</a> /
+      <span aria-current="page">{{ producto ? 'Editar' : 'Nuevo' }}</span>
+    </nav>
+    <header class="cabecera">
+      <h1>{{ producto?.nombre ?? 'Nuevo producto' }}</h1>
+      <div class="acciones">
+        <a class="boton claro" routerLink="/productos">Cancelar</a>
+        <button type="submit" class="boton primario">
+          <app-icono nombre="listo" />
+          Guardar producto
+        </button>
+      </div>
+    </header>
+
+    <div class="columnas">
+      <section class="tarjeta">
+        <header class="tarjeta-cabecera"><h2>Datos generales</h2></header>
+        <div class="campos">
+          @let sinNombre = intentado() && !form.value.nombre?.trim();
+          <div class="campo ancho">
+            <label for="nombre">Nombre</label>
+            <input
+              id="nombre"
+              formControlName="nombre"
+              maxlength="150"
+              autocomplete="off"
+              [attr.aria-invalid]="sinNombre || null"
+              [attr.aria-describedby]="sinNombre ? 'error-nombre' : null"
+            />
+            @if (sinNombre) {
+              <p id="error-nombre" class="error">Escribe el nombre del producto.</p>
+            }
+          </div>
+
+          @let sinCategoria = intentado() && !form.value.categoria;
+          <div class="campo">
+            <label for="categoria">Categoría</label>
+            <select
+              id="categoria"
+              formControlName="categoria"
+              [attr.aria-invalid]="sinCategoria || null"
+              [attr.aria-describedby]="sinCategoria ? 'error-categoria' : null"
+            >
+              <option value="" disabled>Elige una categoría</option>
+              @for (grupo of servicio.arbol(); track grupo.categoria.id) {
+                @let padre = grupo.categoria;
+                <option [value]="padre.id">
+                  {{ padre.nombre }}{{ padre.activa ? '' : ' (inactiva)' }}
+                </option>
+                @for (hija of grupo.hijas; track hija.id) {
+                  <option [value]="hija.id">
+                    {{ padre.nombre }} › {{ hija.nombre
+                    }}{{ hija.activa && padre.activa ? '' : ' (inactiva)' }}
+                  </option>
+                }
+              }
+            </select>
+            @if (sinCategoria) {
+              <p id="error-categoria" class="error">Elige una categoría.</p>
+            }
+          </div>
+
+          <div class="campo">
+            <label for="marca">Marca</label>
+            <select id="marca" formControlName="marca">
+              <option value="">Sin marca</option>
+              @for (opcion of servicio.marcas(); track opcion.id) {
+                <option [value]="opcion.id">
+                  {{ opcion.nombre }}{{ opcion.activa ? '' : ' (inactiva)' }}
+                </option>
+              }
+            </select>
+          </div>
+
+          <div class="campo ancho">
+            <label for="descripcion">Descripción</label>
+            <textarea id="descripcion" formControlName="descripcion" rows="3"></textarea>
+          </div>
+
+          <label class="opcion">
+            <span>
+              <strong>Controla caducidad</strong>
+              <small>Pide lote y fecha al ingresar mercadería</small>
+            </span>
+            <input
+              type="checkbox"
+              role="switch"
+              class="interruptor"
+              formControlName="controlaCaducidad"
+            />
+          </label>
+          <label class="opcion">
+            <span>
+              <strong>Producto destacado</strong>
+              <small>Aparece en el inicio de la app</small>
+            </span>
+            <input type="checkbox" role="switch" class="interruptor" formControlName="destacado" />
+          </label>
+        </div>
+      </section>
+
+      <section class="tarjeta">
+        <header class="tarjeta-cabecera">
+          <h2>Imágenes</h2>
+          <small>La primera es la principal</small>
+        </header>
+        <div class="cuerpo">
+          <div class="imagenes">
+            @for (imagen of imagenes(); track imagen) {
+              <div class="foto" [attr.data-icono]="imagen.icono">
+                @if (imagen.url) {
+                  <img [src]="imagen.url" [alt]="'Imagen ' + ($index + 1)" />
+                } @else {
+                  <app-icono [nombre]="imagen.icono ?? 'productos'" />
+                }
+                @if ($first) {
+                  <span class="principal">Principal</span>
+                }
+                <button
+                  type="button"
+                  class="quitar"
+                  [attr.aria-label]="'Quitar la imagen ' + ($index + 1)"
+                  (click)="quitarImagen(imagen)"
+                >
+                  <app-icono nombre="cerrar" />
+                </button>
+              </div>
+            }
+            <label class="foto subir">
+              <app-icono nombre="subir" />
+              Subir
+              <input
+                #archivos
+                type="file"
+                class="solo-lector"
+                accept="image/jpeg,image/png"
+                multiple
+                aria-describedby="requisitos-imagen"
+                (change)="subir(archivos)"
+              />
+            </label>
+          </div>
+          <small id="requisitos-imagen">JPG o PNG, fondo claro, mínimo 800 × 800 px.</small>
+          <p class="error" role="alert">{{ errorImagen() }}</p>
+          <p class="explicacion">
+            <app-icono nombre="ayuda" />
+            El stock no se edita aquí: se registra con un ingreso de mercadería en Inventario.
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <section class="tarjeta">
+      <header class="tarjeta-cabecera">
+        <h2>Presentaciones y precios</h2>
+        <button type="button" class="boton claro" (click)="agregar()">
+          <app-icono nombre="mas" />
+          Agregar presentación
+        </button>
+      </header>
+      <div class="tabla">
+        <table formArrayName="presentaciones">
+          <thead>
+            <tr>
+              <th scope="col">SKU</th>
+              <th scope="col">Descripción</th>
+              <th scope="col">Unidad</th>
+              <th scope="col">Contenido</th>
+              <th scope="col">Precio venta</th>
+              <th scope="col">Costo</th>
+              <th scope="col">Margen</th>
+              <th scope="col">Activa</th>
+              <th scope="col"><span class="solo-lector">Quitar</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (fila of presentaciones.controls; track fila) {
+              @let problemaDeFila = intentado() ? problema($index) : null;
+              @let idError = 'error-fila-' + $index;
+              <tr [formGroupName]="$index">
+                <td>
+                  <input
+                    formControlName="sku"
+                    aria-label="SKU"
+                    maxlength="50"
+                    autocomplete="off"
+                    [attr.aria-invalid]="problemaDeFila?.campo === 'sku' || null"
+                    [attr.aria-describedby]="problemaDeFila?.campo === 'sku' ? idError : null"
+                  />
+                </td>
+                <td>
+                  <input
+                    formControlName="descripcion"
+                    class="largo"
+                    aria-label="Descripción"
+                    maxlength="100"
+                    autocomplete="off"
+                    [attr.aria-invalid]="problemaDeFila?.campo === 'descripcion' || null"
+                    [attr.aria-describedby]="
+                      problemaDeFila?.campo === 'descripcion' ? idError : null
+                    "
+                  />
+                </td>
+                <td>
+                  <select formControlName="unidad" aria-label="Unidad">
+                    @for (opcion of servicio.unidades(); track opcion.id) {
+                      <option [value]="opcion.id">{{ opcion.nombre }}</option>
+                    }
+                  </select>
+                </td>
+                <td>
+                  <input
+                    formControlName="contenido"
+                    class="corto"
+                    aria-label="Contenido"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    [attr.aria-invalid]="problemaDeFila?.campo === 'contenido' || null"
+                    [attr.aria-describedby]="problemaDeFila?.campo === 'contenido' ? idError : null"
+                  />
+                </td>
+                <td>
+                  <span class="dolares">
+                    <input
+                      formControlName="precio"
+                      aria-label="Precio de venta en dólares"
+                      inputmode="decimal"
+                      autocomplete="off"
+                      [attr.aria-invalid]="problemaDeFila?.campo === 'precio' || null"
+                      [attr.aria-describedby]="problemaDeFila?.campo === 'precio' ? idError : null"
+                    />
+                  </span>
+                </td>
+                <td>
+                  <span class="dolares">
+                    <input
+                      formControlName="costo"
+                      aria-label="Costo en dólares"
+                      inputmode="decimal"
+                      autocomplete="off"
+                      [attr.aria-invalid]="problemaDeFila?.campo === 'costo' || null"
+                      [attr.aria-describedby]="problemaDeFila?.campo === 'costo' ? idError : null"
+                    />
+                  </span>
+                </td>
+                <td>
+                  @let porcentaje = margen($index);
+                  @if (porcentaje === null) {
+                    —
+                  } @else {
+                    <strong [class]="porcentaje < 0 ? 'mal' : 'bien'">{{ porcentaje }}%</strong>
+                  }
+                </td>
+                <td>
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    class="interruptor"
+                    formControlName="activa"
+                    aria-label="Activa"
+                  />
+                </td>
+                <td>
+                  <!-- BACKEND: borrar una que ya se vendió debe fallar; esa se desactiva -->
+                  <button
+                    type="button"
+                    class="boton-fila"
+                    [attr.aria-label]="'Quitar la presentación ' + ($index + 1)"
+                    [disabled]="presentaciones.length === 1"
+                    (click)="quitar($index)"
+                  >
+                    <app-icono nombre="papelera" />
+                  </button>
+                </td>
+              </tr>
+              @if (problemaDeFila) {
+                <tr class="fila-error">
+                  <td colspan="9">
+                    <p class="error" [id]="idError">{{ problemaDeFila.texto }}</p>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </form>
+}

@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { PedidosService } from '../../shared/pedidos/pedidos.service';
+import { ProductosService } from '../../shared/productos/productos.service';
 import { AuthService, Usuario } from '../auth/auth.service';
 import { Panel } from './panel';
 
@@ -58,6 +59,16 @@ describe('Panel', () => {
     servicio.porVerificar().forEach((pedido) => servicio.avanzar(pedido));
     await fixture.whenStable();
     expect(contador()).toBeNull();
+  });
+
+  it('el contador de Stock baja al ajustar uno que estaba bajo', async () => {
+    const { fixture, html } = await crear();
+    const contador = () => html.querySelector('a[href="/stock"] .contador')?.textContent;
+    const servicio = TestBed.inject(ProductosService);
+    expect(contador()).toBe('6');
+    servicio.ajustarStock(servicio.porReponer()[0].presentacion, 50, 'Conteo físico');
+    await fixture.whenStable();
+    expect(contador()).toBe('5');
   });
 
   it('el menú del usuario cierra sesión', async () => {

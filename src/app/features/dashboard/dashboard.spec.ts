@@ -45,6 +45,9 @@ describe('Dashboard', () => {
     expect(parseFloat(ultima.style.height)).toBeCloseTo(97.46);
     // El lector de pantalla lee el día junto a su total
     expect(html.querySelector('.barras li')?.textContent).toContain('$305.20');
+    // La misma cuenta que Stock: 4 bajo el mínimo y 2 sin nada
+    const stock = [...html.querySelectorAll('.kpi')].at(-1)?.textContent?.replace(/\s+/g, ' ');
+    expect(stock).toContain('Productos con stock bajo62 sin stock');
     expect(html.querySelector('[data-estado="LISTO"]')?.textContent).toBe('Listo');
   });
 });

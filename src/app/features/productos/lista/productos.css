@@ -1,0 +1,18 @@
+.filtro[aria-pressed='true'] {
+  border-color: var(--color-marca);
+  background: #e6f0fc;
+  color: var(--color-marca);
+}
+
+.bajo {
+  color: var(--color-error);
+  font-weight: 700;
+}
+
+.oferta {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: #fde01a;
+  font-size: 0.75rem;
+  font-weight: 700;
+}

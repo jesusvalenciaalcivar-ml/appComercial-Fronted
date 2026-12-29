@@ -132,7 +132,7 @@
       <section class="tarjeta">
         <header class="tarjeta-cabecera">
           <h2>Cliente</h2>
-          <a routerLink="/clientes">Ver perfil</a>
+          <a routerLink="/clientes" [queryParams]="{ cliente: pedido.cliente.id }">Ver perfil</a>
         </header>
         <div class="cliente">
           <span class="avatar" aria-hidden="true"

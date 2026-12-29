@@ -1,0 +1,68 @@
+/* Las tarjetas con un número grande: Dashboard, Stock y Lotes */
+.resumen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.kpi {
+  display: flex;
+  gap: 0.875rem;
+  padding: 1rem;
+}
+
+.kpi h2 {
+  color: var(--color-texto-suave);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.valor {
+  margin: 0.125rem 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.nota {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.nota.verde {
+  color: #15803d;
+}
+
+.nota.rojo {
+  color: #dc2626;
+}
+
+.icono {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.5rem;
+}
+
+.icono.verde {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.icono.azul {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.icono.ambar {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.icono.rojo {
+  background: #fee2e2;
+  color: #dc2626;
+}

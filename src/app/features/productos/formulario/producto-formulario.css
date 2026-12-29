@@ -1,0 +1,137 @@
+.columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+small {
+  color: var(--color-texto-suave);
+  font-size: 0.75rem;
+}
+
+/* ---------- Datos generales ---------- */
+.campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+.ancho {
+  grid-column: 1 / -1;
+}
+
+.opcion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.opcion strong,
+.opcion small {
+  display: block;
+  font-size: 0.8rem;
+}
+
+/* ---------- Imágenes ---------- */
+.cuerpo {
+  padding: 1rem 1.25rem;
+}
+
+.imagenes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin-bottom: 0.625rem;
+}
+
+.foto {
+  position: relative;
+  width: 5.75rem;
+  height: 5.75rem;
+  border: 1px solid var(--color-borde);
+}
+
+.foto > app-icono {
+  width: 3rem;
+  height: 3rem;
+}
+
+.principal {
+  position: absolute;
+  bottom: 0.375rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-marca);
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+
+.quitar {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(15 30 61 / 70%);
+  color: #fff;
+  cursor: pointer;
+}
+
+.quitar app-icono {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.foto.subir {
+  align-content: center;
+  gap: 0.25rem;
+  border: 1px dashed var(--color-marca);
+  background: #e6f0fc;
+  color: var(--color-marca);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.foto.subir app-icono {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.foto.subir:focus-within {
+  outline: 2px solid var(--color-azul);
+}
+
+/* ---------- Presentaciones ---------- */
+.bien {
+  color: #1e7e34;
+}
+
+.mal {
+  color: var(--color-error);
+}
+
+@media (max-width: 1023.98px) {
+  .columnas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 639.98px) {
+  .campos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

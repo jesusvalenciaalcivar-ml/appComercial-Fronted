@@ -1,0 +1,35 @@
+.kpi {
+  align-items: center;
+}
+
+.icono.amarillo {
+  background: #fdf6b2;
+  color: #854d0e;
+}
+
+.alerta {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0 0 0.875rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: #fdecc8;
+  color: #7c3a0a;
+  font-size: 0.8rem;
+}
+
+/* Sin botón, la última celda no tapa a las demás en pantallas angostas */
+td:last-child:empty {
+  position: static;
+}
+
+.dato.ambar {
+  background: #fdecc8;
+  color: #92400e;
+}
+
+.dato.amarillo {
+  background: #fde01a;
+  color: #422006;
+}

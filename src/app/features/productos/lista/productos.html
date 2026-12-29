@@ -1,0 +1,189 @@
+<!-- Aquí se dibuja el formulario al pulsar «Nuevo producto» o el lápiz -->
+<router-outlet
+  (activate)="formularioAbierto.set(true)"
+  (deactivate)="formularioAbierto.set(false)"
+/>
+
+<div [hidden]="formularioAbierto()">
+  <header class="cabecera">
+    <div>
+      <h1>Productos</h1>
+      <p class="subtitulo">
+        {{ servicio.productos().length }} productos · {{ presentaciones() }} presentaciones
+      </p>
+    </div>
+    <div class="acciones">
+      <!-- BACKEND: sin función todavía, falta la ruta para importar -->
+      <button type="button" class="boton claro">
+        <app-icono nombre="subir" />
+        Importar Excel
+      </button>
+      <a class="boton primario" routerLink="/productos/nuevo">
+        <app-icono nombre="mas" />
+        Nuevo producto
+      </a>
+    </div>
+  </header>
+
+  <!-- Siempre presente para que el lector de pantalla anuncie el aviso -->
+  <div role="status">
+    @if (servicio.aviso(); as aviso) {
+      <p class="hecho">
+        {{ aviso.texto }}
+        @if (aviso.desactivado; as producto) {
+          <button type="button" (click)="servicio.activar(producto, true)">Deshacer</button>
+        }
+      </p>
+    }
+  </div>
+
+  <div class="filtros">
+    <label class="filtro buscar">
+      <app-icono nombre="buscar" />
+      <input
+        #buscador
+        type="search"
+        placeholder="Buscar por nombre o código SKU"
+        aria-label="Buscar por nombre o código SKU"
+        (input)="texto.set(buscador.value)"
+      />
+    </label>
+    <label class="filtro">
+      <app-icono nombre="categorias" />
+      <select #deCategoria aria-label="Categoría" (change)="categoria.set(deCategoria.value)">
+        <option value="">Categoría: todas</option>
+        @for (grupo of servicio.arbol(); track grupo.categoria.id) {
+          <option [value]="grupo.categoria.id">{{ grupo.categoria.nombre }}</option>
+        }
+      </select>
+    </label>
+    <label class="filtro">
+      <app-icono nombre="ofertas" />
+      <select #deMarca aria-label="Marca" (change)="marca.set(deMarca.value)">
+        <option value="">Marca: todas</option>
+        @for (opcion of servicio.marcas(); track opcion.id) {
+          <option [value]="opcion.id">{{ opcion.nombre }}</option>
+        }
+      </select>
+    </label>
+    <label class="filtro">
+      <select #deEstado aria-label="Estado" (change)="estado.set(deEstado.value)">
+        <option value="activos">Estado: activos</option>
+        <option value="inactivos">Estado: inactivos</option>
+        <option value="">Estado: todos</option>
+      </select>
+    </label>
+    <button
+      type="button"
+      class="filtro"
+      [attr.aria-pressed]="soloStockBajo()"
+      (click)="soloStockBajo.set(!soloStockBajo())"
+    >
+      <app-icono nombre="alerta" />
+      Solo con stock bajo
+    </button>
+  </div>
+
+  <section class="tarjeta" aria-label="Lista de productos">
+    <div class="tabla">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">
+              <input
+                #todas
+                type="checkbox"
+                aria-label="Marcar todos los productos de esta página"
+                [checked]="casillas.todas()"
+                (change)="casillas.marcarTodas(todas.checked)"
+              />
+            </th>
+            <th scope="col">Producto</th>
+            <th scope="col">Categoría</th>
+            <th scope="col">Marca</th>
+            <th scope="col" class="numero">Precio desde</th>
+            <!-- BACKEND: «Matriz» es fijo; será la sucursal elegida -->
+            <th scope="col" class="numero">Stock (Matriz)</th>
+            <th scope="col">Promoción</th>
+            <th scope="col">Activo</th>
+            <th scope="col"><span class="solo-lector">Editar</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (fila of visibles(); track fila.producto.id) {
+            @let producto = fila.producto;
+            <tr>
+              <td>
+                <input
+                  #una
+                  type="checkbox"
+                  [attr.aria-label]="'Marcar ' + producto.nombre"
+                  [checked]="casillas.tiene(producto.id)"
+                  (change)="casillas.marcar([producto.id], una.checked)"
+                />
+              </td>
+              <td>
+                <div class="producto">
+                  @let imagen = producto.imagenes[0];
+                  <span class="foto" [attr.data-icono]="imagen?.icono">
+                    @if (imagen?.url; as url) {
+                      <img [src]="url" alt="" />
+                    } @else {
+                      <app-icono [nombre]="imagen?.icono ?? 'productos'" />
+                    }
+                  </span>
+                  <div>
+                    <strong>{{ producto.nombre }}</strong>
+                    <small>{{ fila.presentacion.descripcion }}</small>
+                  </div>
+                </div>
+              </td>
+              <td>{{ fila.categoria?.nombre }}</td>
+              <td>{{ fila.marca ?? '—' }}</td>
+              <td class="numero">
+                <strong>{{ fila.precio | currency }}</strong>
+              </td>
+              <td class="numero" [class.bajo]="fila.stockBajo">
+                {{ decimal(fila.presentacion.stock) }} {{ fila.presentacion.unidad.corta }}
+                @if (fila.stockBajo) {
+                  <span class="solo-lector">, stock bajo</span>
+                }
+              </td>
+              <td>
+                @if (enOferta().has(producto.id)) {
+                  <span class="oferta">Oferta</span>
+                }
+              </td>
+              <td>
+                <input
+                  #activo
+                  type="checkbox"
+                  role="switch"
+                  class="interruptor"
+                  [attr.aria-label]="producto.nombre + ' activo'"
+                  [checked]="producto.activo"
+                  (change)="servicio.activar(producto, activo.checked)"
+                />
+              </td>
+              <td>
+                <a
+                  class="boton-fila"
+                  [routerLink]="['/productos', producto.id]"
+                  [attr.aria-label]="'Editar ' + producto.nombre"
+                >
+                  <app-icono nombre="lapiz" />
+                </a>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="9" class="vacio">Ningún producto coincide con lo que buscas.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <app-paginador [(pagina)]="pagina" [total]="filtrados().length" nombre="productos" />
+  </section>
+</div>

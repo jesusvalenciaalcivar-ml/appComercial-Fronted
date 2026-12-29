@@ -1,0 +1,26 @@
+/* Dos o tres botones juntos para elegir uno: «Día | Semana | Mes» */
+.rango {
+  display: flex;
+  padding: 0.2rem;
+  border-radius: 0.5rem;
+  background: var(--color-fondo);
+}
+
+.rango button {
+  padding: 0.3rem 0.75rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: none;
+  color: var(--color-texto-suave);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.rango [aria-pressed='true'] {
+  background: #fff;
+  color: var(--color-texto);
+  box-shadow: 0 1px 2px rgb(15 30 61 / 0.1);
+}

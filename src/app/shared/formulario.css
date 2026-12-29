@@ -1,0 +1,131 @@
+/* Los campos de los formularios: <div class="campo"><label>…</label><input /></div> */
+.campo label,
+.rotulo {
+  display: block;
+  margin-bottom: 0.375rem;
+  color: var(--color-texto-suave);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+input:not([type]),
+input[type^='date'],
+select,
+textarea {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 0.5rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+textarea {
+  display: block;
+  resize: vertical;
+}
+
+input:not([type])[aria-invalid],
+input[type^='date'][aria-invalid],
+select[aria-invalid] {
+  border-color: var(--color-error);
+}
+
+.error {
+  margin: 0.375rem 0 0;
+  color: var(--color-error);
+  font-size: 0.8rem;
+}
+
+input:disabled {
+  background: var(--color-fondo);
+  color: var(--color-texto-suave);
+}
+
+/* Un interruptor con su nombre al lado */
+.opcion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+/* ---------- Campos dentro de una tabla ---------- */
+td input:not([type]),
+td input[type^='date'],
+td select {
+  min-width: 6rem;
+  padding: 0.45rem 0.625rem;
+}
+
+td .largo {
+  min-width: 8rem;
+}
+
+td input.corto {
+  width: 4rem;
+  min-width: 0;
+}
+
+.dolares {
+  position: relative;
+  display: block;
+}
+
+.dolares::before {
+  position: absolute;
+  top: 50%;
+  left: 0.625rem;
+  translate: 0 -50%;
+  color: var(--color-texto-suave);
+  content: '$';
+}
+
+.dolares input:not([type]) {
+  padding-left: 1.375rem;
+}
+
+.fila-error td {
+  padding-top: 0;
+  border: 0;
+}
+
+/* ---------- Ventana que se abre encima: <dialog> ---------- */
+dialog {
+  width: min(100% - 2rem, 26rem);
+  padding: 1.25rem;
+  border: 0;
+  border-radius: 0.75rem;
+  color: inherit;
+}
+
+dialog::backdrop {
+  background: rgb(15 30 61 / 50%);
+}
+
+dialog .campo,
+dialog app-campo,
+dialog .opcion {
+  margin-top: 1rem;
+}
+
+dialog .suave {
+  margin: 1rem 0 0;
+  font-size: 0.8rem;
+}
+
+dialog footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+dialog footer .rojo {
+  margin-right: auto;
+}

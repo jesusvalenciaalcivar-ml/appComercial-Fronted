@@ -1,0 +1,167 @@
+<header class="cabecera">
+  <div>
+    <h1>Usuarios y roles</h1>
+    <p class="subtitulo">Personal con acceso al panel administrativo.</p>
+  </div>
+  <button type="button" class="boton primario" (click)="abrir()">
+    <app-icono nombre="mas" />
+    Nuevo usuario
+  </button>
+</header>
+
+<!-- Siempre presente para que el lector de pantalla anuncie el aviso -->
+<div role="status">
+  @if (aviso(); as dicho) {
+    <p [class]="dicho.hecho ? 'hecho' : 'impedido'">{{ dicho.texto }}</p>
+  }
+</div>
+
+<section class="tarjeta" aria-label="Lista de usuarios">
+  <div class="tabla">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Usuario</th>
+          <th scope="col">Rol</th>
+          <th scope="col">Sucursal</th>
+          <th scope="col">Último acceso</th>
+          <th scope="col">Activo</th>
+          <th scope="col"><span class="solo-lector">Editar</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (fila of filas(); track fila.usuario.id) {
+          @let usuario = fila.usuario;
+          <tr>
+            <td>
+              <div class="producto">
+                <span class="avatar" aria-hidden="true"
+                  >{{ usuario.nombres[0] }}{{ usuario.apellidos[0] }}</span
+                >
+                <div>
+                  <strong>{{ fila.nombre }}</strong>
+                  <small>{{ usuario.email }}</small>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="dato" [class.rojo]="usuario.rol === 'ADMIN'">{{ fila.rol }}</span>
+            </td>
+            <td>{{ fila.sucursal }}</td>
+            <td class="suave">{{ fila.acceso }}</td>
+            <td>
+              <input
+                #activo
+                type="checkbox"
+                role="switch"
+                class="interruptor"
+                [attr.aria-label]="fila.nombre + ' activo'"
+                [checked]="usuario.activo"
+                (change)="activar(usuario, activo, fila.soyYo)"
+              />
+            </td>
+            <td>
+              <button
+                type="button"
+                class="boton-fila"
+                [attr.aria-label]="'Editar a ' + fila.nombre"
+                (click)="abrir(usuario, fila.soyYo)"
+              >
+                <app-icono nombre="lapiz" />
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ========== Ventana: invitar a alguien o editar sus datos ========== -->
+<dialog #ventana aria-labelledby="titulo-ventana">
+  @if (edicion(); as abierta) {
+    @let campos = form.controls;
+    @let revisar = intentado();
+    <form novalidate [formGroup]="form" (ngSubmit)="guardar(abierta.original)">
+      <header class="tarjeta-cabecera">
+        <h2 id="titulo-ventana">
+          {{ abierta.original ? 'Editar usuario' : 'Nuevo usuario del panel' }}
+        </h2>
+        <button type="button" class="cerrar" aria-label="Cerrar" (click)="cerrar()">
+          <app-icono nombre="cerrar" />
+        </button>
+      </header>
+
+      <div class="cuerpo">
+        <div class="par">
+          <app-campo
+            clave="nombres"
+            rotulo="Nombres"
+            [control]="campos.nombres"
+            [error]="revisar ? problema('nombres') : ''"
+          />
+          <app-campo
+            clave="apellidos"
+            rotulo="Apellidos"
+            [control]="campos.apellidos"
+            [error]="revisar ? problema('apellidos') : ''"
+          />
+        </div>
+        <app-campo
+          clave="email"
+          rotulo="Correo electrónico"
+          tipo="email"
+          forma="correo"
+          [largo]="150"
+          [control]="campos.email"
+          [error]="revisar ? problema('email') : ''"
+        />
+        <div class="par">
+          <div>
+            <span id="rol" class="rotulo">Rol</span>
+            <div class="rango" role="group" aria-labelledby="rol">
+              @for (rol of roles; track rol) {
+                <button
+                  type="button"
+                  [attr.aria-pressed]="campos.rol.value === rol"
+                  [disabled]="abierta.soyYo"
+                  (click)="campos.rol.setValue(rol)"
+                >
+                  {{ nombreDelRol(rol) }}
+                </button>
+              }
+            </div>
+          </div>
+          <div class="campo">
+            <label for="sucursal">Sucursal</label>
+            <select id="sucursal" formControlName="sucursalId">
+              @for (sucursal of sucursales(); track sucursal.id) {
+                <option [value]="sucursal.id">{{ sucursal.nombre }}</option>
+              }
+            </select>
+          </div>
+        </div>
+        @if (!abierta.original) {
+          <!-- BACKEND: el correo lo envía el backend, y las 24 horas también las controla él -->
+          <p class="explicacion">
+            <app-icono nombre="correo" />
+            Le enviaremos un correo para que cree su contraseña. El enlace vence en 24 horas.
+          </p>
+        } @else if (abierta.soyYo) {
+          <p class="explicacion">
+            <app-icono nombre="ayuda" />
+            No puedes cambiar tu propio rol: te quedarías sin acceso a esta sección.
+          </p>
+        }
+      </div>
+
+      <footer>
+        <button type="button" class="boton claro" (click)="cerrar()">Cancelar</button>
+        <button type="submit" class="boton primario">
+          <app-icono [nombre]="abierta.original ? 'listo' : 'correo'" />
+          {{ abierta.original ? 'Guardar cambios' : 'Enviar invitación' }}
+        </button>
+      </footer>
+    </form>
+  }
+</dialog>

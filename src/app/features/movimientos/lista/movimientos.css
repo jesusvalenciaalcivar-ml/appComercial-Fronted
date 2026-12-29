@@ -1,0 +1,43 @@
+.tipo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+[data-naturaleza='E'] {
+  color: #166534;
+}
+
+[data-naturaleza='S'] {
+  color: #b91c1c;
+}
+
+.letra {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.letra[data-naturaleza='E'] {
+  background: #e4f4e7;
+}
+
+.letra[data-naturaleza='S'] {
+  background: #fee2e2;
+}
+
+td .boton-fila {
+  margin-left: auto;
+}
+
+dialog {
+  width: min(100% - 2rem, 38rem);
+}
+
+dialog .tabla {
+  margin-top: 1rem;
+}

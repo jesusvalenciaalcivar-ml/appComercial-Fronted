@@ -5,6 +5,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { EtiquetaEstado } from '../../shared/estado-pedido/estado-pedido';
 import { Icono } from '../../shared/icono/icono';
 import { PedidosService } from '../../shared/pedidos/pedidos.service';
+import { ProductosService } from '../../shared/productos/productos.service';
 import {
   ALERTAS,
   EN_CURSO,
@@ -16,14 +17,19 @@ import {
 } from './datos-ejemplo';
 
 /**
- * La página de inicio. BACKEND: todo sale de datos-ejemplo.ts menos «Comprobantes por verificar»,
- * que ya cuenta la misma cola que Transferencias.
+ * La página de inicio. BACKEND: todo sale de datos-ejemplo.ts menos «Comprobantes por verificar» y
+ * «Productos con stock bajo», que ya cuentan lo mismo que Transferencias y Stock.
  */
 @Component({
   selector: 'app-dashboard',
   imports: [CurrencyPipe, EtiquetaEstado, Icono, RouterLink],
   templateUrl: './dashboard.html',
-  styleUrls: ['../../shared/pagina.css', './dashboard.css'],
+  styleUrls: [
+    '../../shared/pagina.css',
+    '../../shared/resumen.css',
+    '../../shared/rango.css',
+    './dashboard.css',
+  ],
 })
 export class Dashboard {
   private readonly auth = inject(AuthService);
@@ -43,6 +49,10 @@ export class Dashboard {
   protected readonly porVerificar = inject(PedidosService).porVerificar;
   protected readonly minutosMasAntiguo = computed(() =>
     Math.max(0, ...this.porVerificar().map((pedido) => pedido.comprobante?.haceMinutos ?? 0)),
+  );
+  protected readonly porReponer = inject(ProductosService).porReponer;
+  protected readonly sinStock = computed(
+    () => this.porReponer().filter(({ presentacion }) => !presentacion.stock).length,
   );
   protected readonly ventas = VENTAS_SEMANA;
   protected readonly totales = TOTALES_SEMANA;

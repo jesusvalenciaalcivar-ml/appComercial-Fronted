@@ -1,0 +1,75 @@
+[data-tono='1'] {
+  background: #e0edfd;
+}
+
+[data-tono='2'] {
+  background: #e4f4e7;
+}
+
+[data-tono='3'] {
+  background: #fee2e2;
+}
+
+[data-tono='4'] {
+  background: #ede4fb;
+}
+
+[data-tono='5'] {
+  background: #dcf3f6;
+}
+
+td .boton-fila {
+  margin-left: auto;
+}
+
+/* ---------- Ventana ---------- */
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem 1.25rem;
+  margin: 1rem 0;
+  font-size: 0.85rem;
+}
+
+dt {
+  color: var(--color-texto-suave);
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+h3 {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+dialog ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+dialog li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--color-borde);
+  font-size: 0.85rem;
+}
+
+dialog li .suave {
+  margin: 0;
+}
+
+dialog li a {
+  color: var(--color-marca);
+  font-weight: 700;
+}
+
+dialog li strong {
+  margin-left: auto;
+}

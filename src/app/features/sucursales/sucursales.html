@@ -1,0 +1,194 @@
+<header class="cabecera">
+  <div>
+    <h1>Sucursales</h1>
+    <p class="subtitulo">Cada sucursal tiene su propio stock, horario y reglas de envío.</p>
+  </div>
+  <button type="button" class="boton primario" (click)="elegir(null)">
+    <app-icono nombre="mas" />
+    Nueva sucursal
+  </button>
+</header>
+
+<!-- Siempre presente para que el lector de pantalla anuncie el aviso -->
+<div role="status">
+  @if (aviso()) {
+    <p class="hecho">{{ aviso() }}</p>
+  }
+</div>
+
+<div class="columnas">
+  <!-- ========== Izquierda: la lista ========== -->
+  <div>
+    <ul>
+      @for (sucursal of servicio.sucursales(); track sucursal.id) {
+        <li>
+          <button
+            type="button"
+            class="tarjeta sucursal"
+            [attr.aria-current]="sucursal.id === idElegida() || null"
+            (click)="elegir(sucursal.id)"
+          >
+            <span class="foto"><app-icono nombre="sucursal" /></span>
+            <span class="quien">
+              <strong>{{ sucursal.nombre }}</strong>
+              @if (sucursal.matriz) {
+                <span class="dato amarillo">Matriz</span>
+              }
+              <small>{{ sucursal.direccion }}</small>
+            </span>
+            <span class="dato" [class.verde]="sucursal.recibePedidos">{{
+              sucursal.recibePedidos ? 'Activa' : 'Pausada'
+            }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+    <p class="explicacion">
+      <app-icono nombre="ayuda" />
+      Los empleados solo ven los pedidos y el stock de la sucursal a la que pertenecen.
+    </p>
+  </div>
+
+  <!-- ========== Derecha: los datos de la elegida ========== -->
+  <form class="tarjeta" novalidate [formGroup]="form" (ngSubmit)="guardar()">
+    <header class="tarjeta-cabecera">
+      <h2>{{ elegida()?.nombre ?? 'Nueva sucursal' }}</h2>
+      <label class="opcion">
+        <strong>Recibe pedidos</strong>
+        <input type="checkbox" role="switch" class="interruptor" formControlName="recibePedidos" />
+      </label>
+    </header>
+
+    @let campos = form.controls;
+    @let revisar = intentado();
+    <div class="partes">
+      <section class="campos" aria-label="Datos de la sucursal">
+        <app-campo
+          clave="nombre"
+          rotulo="Nombre"
+          [control]="campos.nombre"
+          [error]="revisar ? problema('nombre') : ''"
+        />
+        <div class="par ancha">
+          <app-campo
+            clave="direccion"
+            rotulo="Dirección"
+            [largo]="250"
+            [control]="campos.direccion"
+            [error]="revisar ? problema('direccion') : ''"
+          />
+          <app-campo
+            clave="ciudad"
+            rotulo="Ciudad"
+            [largo]="60"
+            [control]="campos.ciudad"
+            [error]="revisar ? problema('ciudad') : ''"
+          />
+        </div>
+        <div class="par">
+          <app-campo
+            clave="telefono"
+            rotulo="Teléfono"
+            tipo="tel"
+            [largo]="20"
+            [control]="campos.telefono"
+            [error]="revisar ? problema('telefono') : ''"
+          />
+          <app-campo
+            clave="whatsapp"
+            rotulo="WhatsApp"
+            tipo="tel"
+            [largo]="20"
+            [control]="campos.whatsapp"
+            [error]="revisar ? problema('whatsapp') : ''"
+          />
+        </div>
+        <app-campo
+          clave="horario"
+          rotulo="Horario de atención"
+          forma="reloj"
+          ejemplo="Lun – Sáb 07:00 – 20:00"
+          [largo]="250"
+          [control]="campos.horario"
+        />
+        @let errorUbicacion = revisar ? problemaUbicacion() : '';
+        <div [class.sin-ubicar]="errorUbicacion">
+          <span class="rotulo">Ubicación (para retiro y cálculo de distancia)</span>
+          <app-mapa [punto]="campos.ubicacion.value" (puntoChange)="ubicar($event)" />
+          <p class="error" role="alert" [textContent]="errorUbicacion"></p>
+        </div>
+      </section>
+
+      <section class="campos" aria-labelledby="titulo-reglas">
+        <h2 id="titulo-reglas">Reglas de envío a domicilio</h2>
+        <div class="par">
+          <app-campo
+            clave="costoBase"
+            rotulo="Costo base"
+            forma="dolares"
+            [control]="campos.costoBase"
+            [error]="revisar ? problema('costoBase') : ''"
+          />
+          <app-campo
+            clave="costoPorKm"
+            rotulo="Costo por km"
+            forma="dolares"
+            [control]="campos.costoPorKm"
+            [error]="revisar ? problema('costoPorKm') : ''"
+          />
+        </div>
+        <!-- En el celular, el nombre del primero ocupa dos líneas: se alinean por abajo -->
+        <div class="par" [class.por-abajo]="!revisar">
+          <app-campo
+            clave="radioKm"
+            rotulo="Radio máximo de entrega"
+            forma="km"
+            ejemplo="Sin límite"
+            [control]="campos.radioKm"
+            [error]="revisar ? problema('radioKm') : ''"
+          />
+          <app-campo
+            clave="gratisDesde"
+            rotulo="Envío gratis desde"
+            forma="dolares"
+            ejemplo="Nunca"
+            [control]="campos.gratisDesde"
+            [error]="revisar ? problema('gratisDesde') : ''"
+          />
+        </div>
+        <app-campo
+          clave="pedidoMinimo"
+          rotulo="Pedido mínimo"
+          forma="dolares"
+          [control]="campos.pedidoMinimo"
+          [error]="revisar ? problema('pedidoMinimo') : ''"
+        />
+        @if (ejemplo(); as cuenta) {
+          <p class="cuenta">
+            <app-icono nombre="camion" />
+            <span>
+              Ejemplo: un pedido de {{ cuenta.compra | currency }} a {{ decimal(cuenta.km) }} km
+              @if (cuenta.gratisDesde !== null && cuenta.compra >= cuenta.gratisDesde) {
+                no paga envío, porque llega a {{ cuenta.gratisDesde | currency }}.
+              } @else {
+                paga
+                <strong
+                  >{{ cuenta.costoBase | currency }} + {{ decimal(cuenta.km) }} ×
+                  {{ cuenta.costoPorKm | currency }} = {{ cuenta.envio | currency }}</strong
+                >
+                de envío.
+                @if (cuenta.gratisDesde !== null) {
+                  Si llega a {{ cuenta.gratisDesde | currency }}, el envío es gratis.
+                }
+              }
+            </span>
+          </p>
+        }
+        <button type="submit" class="boton primario">
+          <app-icono nombre="listo" />
+          {{ elegida() ? 'Guardar cambios' : 'Crear sucursal' }}
+        </button>
+      </section>
+    </div>
+  </form>
+</div>

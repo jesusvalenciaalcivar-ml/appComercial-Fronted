@@ -8,10 +8,32 @@
   margin-bottom: 1.25rem;
 }
 
+.cabecera .acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 h1 {
   margin: 0;
   font-size: 1.5rem;
   font-weight: 800;
+}
+
+.ruta {
+  margin-bottom: 0.25rem;
+  color: var(--color-texto-suave);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.ruta a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.ruta a:hover {
+  text-decoration: underline;
 }
 
 .subtitulo {
@@ -54,6 +76,14 @@ h1 {
 
 .boton.claro:hover {
   background: var(--color-fondo);
+}
+
+.boton.primario {
+  background: var(--color-primario);
+}
+
+.boton.primario:hover {
+  background: var(--color-primario-hover);
 }
 
 .boton.rojo {
@@ -101,6 +131,11 @@ h2 {
   text-decoration: underline;
 }
 
+.tarjeta-cabecera .boton {
+  padding-block: 0.4rem;
+  font-size: 0.8rem;
+}
+
 .dato {
   padding: 0.2rem 0.6rem;
   border-radius: 999px;
@@ -111,7 +146,111 @@ h2 {
   white-space: nowrap;
 }
 
+.dato.verde {
+  background: #e4f4e7;
+  color: #166534;
+}
+
+.dato.rojo {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* El botón cuadrado de cada fila: lápiz, ojito, papelera */
+.boton-fila {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 0.5rem;
+  background: none;
+  color: var(--color-texto-suave);
+  cursor: pointer;
+}
+
+.boton-fila:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.boton-fila:hover:enabled,
+a.boton-fila:hover {
+  border-color: var(--color-marca);
+  color: var(--color-marca);
+}
+
+.boton-fila app-icono {
+  width: 1rem;
+  height: 1rem;
+}
+
+.foto {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.5rem;
+  background: #eef1f5;
+}
+
+[data-icono='queso'],
+[data-icono='aceite'] {
+  background: #fdf0c4;
+}
+
+[data-icono='leche'] {
+  background: #e0edfd;
+}
+
+.foto img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+/* Un checkbox con forma de interruptor: <input type="checkbox" role="switch" class="interruptor"> */
+input.interruptor[role='switch'] {
+  position: relative;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 1.25rem;
+  margin: 0;
+  border-radius: 999px;
+  background: #7b8aa0;
+  appearance: none;
+  cursor: pointer;
+}
+
+input.interruptor[role='switch']::after {
+  position: absolute;
+  inset: 0.125rem auto auto 0.125rem;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: #fff;
+  content: '';
+  transition: translate 0.15s;
+}
+
+input.interruptor[role='switch']:checked {
+  background: #1e7e34;
+}
+
+input.interruptor[role='switch']:checked::after {
+  translate: 1rem;
+}
+
+input.interruptor[role='switch']:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* relative: sin eso, los .solo-lector de adentro se salen y ensanchan la página en el celular */
 .tabla {
+  position: relative;
   overflow-x: auto;
 }
 
@@ -142,6 +281,52 @@ td {
 th.numero,
 td.numero {
   text-align: right;
+}
+
+/* Lo que se acaba de hacer, en verde; lo que no se pudo, en ámbar; y una explicación, en azul */
+.hecho,
+.impedido {
+  margin: 0 0 0.875rem;
+  padding: 0.6rem 1rem;
+  border-radius: 0.5rem;
+  background: #e4f4e7;
+  color: #166534;
+  font-size: 0.85rem;
+}
+
+.impedido {
+  background: #fdecc8;
+  color: #7c3a0a;
+}
+
+.hecho button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.explicacion {
+  display: flex;
+  gap: 0.625rem;
+  margin: 0.75rem 0 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: #e6f0fc;
+  color: #174f91;
+  font-size: 0.8rem;
+}
+
+/* No se ve, pero el lector de pantalla lo lee */
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .suave {

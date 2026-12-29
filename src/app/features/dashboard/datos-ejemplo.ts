@@ -12,8 +12,6 @@ export const RESUMEN = {
   variacion: 18,
   pedidosHoy: 23,
   pedidosEnCurso: 5,
-  stockBajo: 6,
-  sinStock: 2,
 };
 
 /** El gráfico de barras, un elemento por día */

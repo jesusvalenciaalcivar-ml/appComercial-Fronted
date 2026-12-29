@@ -1,0 +1,184 @@
+<header class="cabecera">
+  <div>
+    <h1>Reportes</h1>
+    <p class="subtitulo fecha">{{ subtitulo() }} · Todas las sucursales</p>
+  </div>
+  <div class="acciones">
+    <label class="filtro">
+      <app-icono nombre="calendario" />
+      <select #dePeriodo aria-label="Fechas" (change)="periodo.set($any(dePeriodo.value))">
+        @for (opcion of periodos; track opcion.valor) {
+          <option [value]="opcion.valor">{{ opcion.texto }}</option>
+        }
+      </select>
+    </label>
+    <!-- BACKEND: las sucursales deben llegar de la base de datos; todavía no se puede elegir una -->
+    <label class="filtro">
+      <app-icono nombre="sucursal" />
+      <select aria-label="Sucursal">
+        <option>Todas las sucursales</option>
+      </select>
+    </label>
+    <!-- BACKEND: sin función todavía, falta la ruta que arma el Excel -->
+    <button type="button" class="boton claro">
+      <app-icono nombre="descargar" />
+      Exportar Excel
+    </button>
+  </div>
+</header>
+
+<!-- ========== Las cuatro tarjetas de arriba ========== -->
+<section class="resumen" aria-label="Resumen">
+  @let hoy = actual();
+  @let dif = cambio();
+  <article class="tarjeta kpi">
+    <div>
+      <h2>Ventas</h2>
+      <p class="valor">{{ hoy.ventas | currency }}</p>
+      @if (dif) {
+        <p class="nota" [class.verde]="dif.ventas > 0" [class.rojo]="dif.ventas < 0">
+          {{ dif.ventas > 0 ? '+' : '' }}{{ dif.ventas }}% vs. {{ comparadoCon() }}
+        </p>
+      }
+    </div>
+  </article>
+  <article class="tarjeta kpi">
+    <div>
+      <h2>Ganancia bruta</h2>
+      <p class="valor">{{ hoy.ganancia | currency }}</p>
+      <p class="nota">Margen {{ decimal(hoy.margen) }}%</p>
+    </div>
+  </article>
+  <article class="tarjeta kpi">
+    <div>
+      <h2>Pedidos</h2>
+      <p class="valor">{{ decimal(hoy.pedidos) }}</p>
+      @if (dif) {
+        <p class="nota" [class.verde]="dif.pedidos > 0" [class.rojo]="dif.pedidos < 0">
+          {{ dif.pedidos > 0 ? '+' : '' }}{{ dif.pedidos }} vs. {{ comparadoCon() }}
+        </p>
+      }
+    </div>
+  </article>
+  <article class="tarjeta kpi">
+    <div>
+      <h2>Ticket promedio</h2>
+      <p class="valor">{{ hoy.ticket | currency }}</p>
+      @if (dif) {
+        <p class="nota" [class.verde]="dif.ticket > 0" [class.rojo]="dif.ticket < 0">
+          {{ dif.ticket > 0 ? '+' : '' }}{{ dif.ticket | currency }} vs. {{ comparadoCon() }}
+        </p>
+      }
+    </div>
+  </article>
+</section>
+
+<div class="fila">
+  <section class="tarjeta">
+    <header class="tarjeta-cabecera">
+      <h2>Ventas por {{ { dia: 'día', semana: 'semana', mes: 'mes' }[grupo()] }}</h2>
+      <div class="rango" role="group" aria-label="Agrupar por">
+        @for (opcion of grupos; track opcion.valor) {
+          <button
+            type="button"
+            [attr.aria-pressed]="grupo() === opcion.valor"
+            (click)="grupo.set(opcion.valor)"
+          >
+            {{ opcion.texto }}
+          </button>
+        }
+      </div>
+    </header>
+    <div class="grafico">
+      <div class="eje" aria-hidden="true">
+        @for (marca of marcas(); track $index) {
+          <span>{{ marca | currency: 'USD' : 'symbol' : '1.0-0' }}</span>
+        }
+      </div>
+      <div class="lienzo">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <polygon [attr.points]="orillas()[0] + ',100 ' + linea() + ' ' + orillas()[1] + ',100'" />
+          <polyline [attr.points]="linea()" />
+        </svg>
+        <!-- Una lista: el lector de pantalla lee cada fecha con su total -->
+        <ul>
+          @for (punto of puntos(); track punto.fecha) {
+            <li>
+              <span class="punto" [style.bottom.%]="punto.alto"></span>
+              <span
+                class="monto"
+                [class]="punto.orilla"
+                [class.debajo]="punto.debajo"
+                [style.bottom.%]="punto.alto"
+                >{{ punto.texto }} · <strong>{{ punto.total | currency }}</strong></span
+              >
+              <span class="abajo" aria-hidden="true">{{ punto.abajo }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="tarjeta">
+    <header class="tarjeta-cabecera">
+      <h2>Más vendidos</h2>
+      <button type="button" class="enlace" (click)="todos.set(!todos())">
+        {{ todos() ? 'Ver menos' : 'Ver todos' }}
+      </button>
+    </header>
+    <div class="tabla">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Producto</th>
+            <th scope="col" class="numero">Cantidad</th>
+            <th scope="col" class="numero">Ventas</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (producto of productos(); track producto.nombre) {
+            <tr>
+              <td class="suave">{{ $index + 1 }}</td>
+              <td>
+                <strong>{{ producto.nombre }}</strong>
+              </td>
+              <td class="numero suave">{{ decimal(producto.cantidad) }} {{ producto.unidad }}</td>
+              <td class="numero">
+                <strong>{{ producto.total | currency }}</strong>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<div class="fila iguales">
+  @for (
+    tarjeta of [
+      { titulo: 'Pedidos por método de pago', barras: metodos() },
+      { titulo: 'Pedidos por tipo de entrega', barras: entregas() },
+    ];
+    track tarjeta.titulo
+  ) {
+    <section class="tarjeta">
+      <header class="tarjeta-cabecera">
+        <h2>{{ tarjeta.titulo }}</h2>
+      </header>
+      <ul class="partes">
+        @for (barra of tarjeta.barras; track barra.texto) {
+          <li [title]="barra.pedidos + ' pedidos'">
+            <span>{{ barra.texto }}</span>
+            <span class="pista"
+              ><span [class]="barra.color" [style.width.%]="barra.parte"></span
+            ></span>
+            <strong>{{ barra.parte }}%</strong>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</div>

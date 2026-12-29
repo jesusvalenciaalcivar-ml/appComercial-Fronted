@@ -42,8 +42,8 @@
     <span class="icono rojo"><app-icono nombre="alerta" /></span>
     <div>
       <h2>Productos con stock bajo</h2>
-      <p class="valor">{{ resumen.stockBajo }}</p>
-      <p class="nota rojo">{{ resumen.sinStock }} sin stock</p>
+      <p class="valor">{{ porReponer().length }}</p>
+      <p class="nota rojo">{{ sinStock() }} sin stock</p>
     </div>
   </article>
 </section>
@@ -54,7 +54,7 @@
       <h2>Ventas de los últimos 7 días</h2>
       <!-- BACKEND: sin función todavía, falta la ruta de ventas por rango -->
       <div class="rango">
-        <button type="button" class="activo" aria-pressed="true">7 días</button>
+        <button type="button" aria-pressed="true">7 días</button>
         <button type="button" aria-pressed="false">30 días</button>
       </div>
     </header>

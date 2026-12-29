@@ -1,3 +1,4 @@
+import { Cliente } from '../clientes/cliente';
 import { EstadoPedido } from '../estado-pedido/estado-pedido';
 import { NombreIcono } from '../icono/icono';
 
@@ -26,19 +27,6 @@ export interface Producto {
   descuento: number;
   /** Ya con el descuento */
   subtotal: number;
-}
-
-/** Quien hizo el pedido (tabla usuario) */
-export interface Cliente {
-  nombres: string;
-  apellidos: string;
-  /** usuario.email */
-  correo: string;
-  telefono: string;
-  /** Cuántos pedidos ha hecho en total */
-  pedidos: number;
-  /** El mes en que se registró, «marzo»: usuario.fecha_creacion */
-  desde: string;
 }
 
 /** A dónde se lleva (tabla entrega) */

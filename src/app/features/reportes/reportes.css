@@ -1,0 +1,234 @@
+/* Intl escribe «octubre»; el diseño lleva mayúscula inicial */
+.fecha::first-letter {
+  text-transform: uppercase;
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 1rem;
+  align-items: start;
+  margin-bottom: 1rem;
+}
+
+.fila.iguales {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+.enlace {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-marca);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.enlace:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Gráfico ---------- */
+.grafico {
+  --alto: 11rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 2rem 1.25rem 1.25rem;
+}
+
+/* line-height 0: cada número queda centrado sobre su línea de la cuadrícula */
+.eje {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: var(--alto);
+  color: var(--color-texto-suave);
+  font-size: 0.75rem;
+  line-height: 0;
+  text-align: right;
+}
+
+/* 5 líneas: una por cada número del eje */
+.lienzo {
+  position: relative;
+  padding-bottom: 1.75rem;
+  background: repeating-linear-gradient(
+      var(--color-borde) 0 1px,
+      transparent 1px calc(var(--alto) / 4)
+    )
+    top / 100% calc(var(--alto) + 1px) no-repeat;
+}
+
+svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: var(--alto);
+}
+
+polygon {
+  fill: rgb(21 101 192 / 10%);
+}
+
+/* El dibujo se estira a lo ancho; así la línea no cambia de grosor */
+polyline {
+  fill: none;
+  stroke: var(--color-marca);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.lienzo ul {
+  position: relative;
+  display: flex;
+  height: var(--alto);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lienzo li {
+  position: relative;
+  flex: 1;
+}
+
+/* La línea vertical que marca dónde está el ratón */
+.lienzo li:hover::before {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  border-left: 1px solid #b6c3d6;
+  content: '';
+}
+
+.punto {
+  position: absolute;
+  left: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-marca);
+  box-shadow: 0 0 0 2px #fff;
+  translate: -50% 50%;
+  opacity: 0;
+}
+
+/* El último se ve siempre, con su monto */
+.lienzo li:last-child .punto {
+  background: var(--color-primario);
+  opacity: 1;
+}
+
+.monto {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  margin-bottom: 0.625rem;
+  padding: 0.2rem 0.45rem;
+  border-radius: 0.375rem;
+  background: var(--color-texto);
+  color: #fff;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  translate: -50%;
+}
+
+.monto.debajo {
+  margin-bottom: -2.25rem;
+}
+
+.monto.izquierda {
+  left: 0;
+  translate: none;
+}
+
+.monto.derecha {
+  right: 0;
+  left: auto;
+  translate: none;
+}
+
+.lienzo li:hover .punto,
+.lienzo li:hover .monto,
+.lienzo ul:not(:hover) li:last-child .monto {
+  opacity: 1;
+}
+
+.abajo {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 50%;
+  color: var(--color-texto-suave);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  translate: -50%;
+}
+
+.lienzo li:first-child .abajo {
+  left: 0;
+  translate: none;
+}
+
+/* ---------- Barras ---------- */
+.partes {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 1rem 1.25rem;
+  list-style: none;
+}
+
+.partes li {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) 2.75rem;
+  gap: 0.75rem;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.partes strong {
+  text-align: right;
+}
+
+.pista {
+  height: 0.6rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #eef1f5;
+}
+
+.pista span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.pista .verde {
+  background: #2f9e44;
+}
+
+.pista .azul {
+  background: var(--color-marca);
+}
+
+.pista .rojo {
+  background: var(--color-primario);
+}
+
+.pista .amarillo {
+  background: #f5d90a;
+}
+
+@media (max-width: 1279.98px) {
+  .fila,
+  .fila.iguales {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -11,7 +11,8 @@ import {
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Icono, NombreIcono } from '../../shared/icono/icono';
 import { PedidosService } from '../../shared/pedidos/pedidos.service';
-import { AuthService } from '../auth/auth.service';
+import { ProductosService } from '../../shared/productos/productos.service';
+import { AuthService, nombreCorto, nombreDelRol } from '../auth/auth.service';
 import { AvisoSesion } from '../auth/aviso-sesion';
 
 interface ItemMenu {
@@ -24,8 +25,8 @@ interface ItemMenu {
   amarillo?: boolean;
 }
 
-// BACKEND: los contadores de Pedidos (7) y Stock (6) son fijos. El de Transferencias ya se calcula
-// en contador(); los otros dos se conectan igual cuando lleguen sus datos
+// BACKEND: el contador de Pedidos (7) es fijo. Los de Transferencias y Stock ya se calculan en
+// contador(); el otro se conecta igual cuando lleguen sus datos
 const MENU: { titulo: string; items: ItemMenu[] }[] = [
   {
     titulo: 'Ventas',
@@ -46,7 +47,7 @@ const MENU: { titulo: string; items: ItemMenu[] }[] = [
   {
     titulo: 'Inventario',
     items: [
-      { ruta: '/stock', texto: 'Stock', icono: 'stock', contador: 6, amarillo: true },
+      { ruta: '/stock', texto: 'Stock', icono: 'stock', amarillo: true },
       { ruta: '/lotes', texto: 'Lotes y vencimientos', icono: 'calendario' },
       { ruta: '/movimientos', texto: 'Movimientos', icono: 'movimientos' },
     ],
@@ -78,12 +79,13 @@ export class Panel {
 
   protected readonly menu = MENU;
   private readonly porVerificar = inject(PedidosService).porVerificar;
+  private readonly porReponer = inject(ProductosService).porReponer;
   // Solo se usa en pantallas angostas: en computadora la barra lateral siempre está visible
   protected readonly menuAbierto = signal(false);
 
   protected readonly nombre = computed(() => {
     const usuario = this.auth.usuario();
-    return usuario ? `${primera(usuario.nombres)} ${primera(usuario.apellidos)}` : '';
+    return usuario ? nombreCorto(usuario) : '';
   });
   protected readonly iniciales = computed(() => {
     const usuario = this.auth.usuario();
@@ -91,9 +93,10 @@ export class Panel {
   });
   protected readonly rol = computed(() => nombreDelRol(this.auth.usuario()?.rol));
 
-  // Transferencias cuenta las que faltan por verificar; las demás usan el número de MENU
+  // Transferencias cuenta las que faltan por verificar y Stock, lo que falta reponer
   protected contador(item: ItemMenu): number | undefined {
-    return item.ruta === '/transferencias' ? this.porVerificar().length : item.contador;
+    if (item.ruta === '/transferencias') return this.porVerificar().length;
+    return item.ruta === '/stock' ? this.porReponer().length : item.contador;
   }
 
   // El foco entra al menú para que con el teclado se pueda recorrer apenas se abre
@@ -109,24 +112,5 @@ export class Panel {
     if (!this.menuAbierto()) return;
     this.menuAbierto.set(false);
     this.botonMenu().nativeElement.focus();
-  }
-}
-
-// «Carlos Andrés» → «Carlos»
-function primera(texto: string): string {
-  return texto.trim().split(' ')[0];
-}
-
-// Un switch y no un objeto: un rol como "constructor" no puede colarse por las propiedades de Object
-function nombreDelRol(rol: string | undefined): string {
-  switch (rol) {
-    case 'ADMIN':
-      return 'Administrador';
-    case 'EMPLEADO':
-      return 'Empleado';
-    case 'REPARTIDOR':
-      return 'Repartidor';
-    default:
-      return '';
   }
 }

@@ -1,0 +1,85 @@
+.columnas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+.columna {
+  display: grid;
+  /* Sin esto, las tablas ensanchan la página en el celular */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+/* ---------- Pagos y entregas ---------- */
+ul {
+  margin: 0;
+  padding: 0 1.25rem;
+  list-style: none;
+}
+
+li:not(:first-child) {
+  border-top: 1px solid var(--color-borde);
+}
+
+li label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.texto {
+  flex: 1;
+}
+
+small {
+  display: block;
+  color: var(--color-texto-suave);
+  font-size: 0.75rem;
+}
+
+[data-lista='pago'] {
+  background: #e6f0fc;
+  color: var(--color-marca);
+}
+
+[data-lista='entrega'] {
+  background: #e4f4e7;
+  color: #1e7e34;
+}
+
+/* ---------- Cuentas ---------- */
+td {
+  padding-block: 0.5rem;
+}
+
+/* Sin esto queda un poco más arriba que el resto de la fila */
+td .interruptor {
+  display: block;
+}
+
+td .boton-fila {
+  margin-left: auto;
+}
+
+/* El lápiz queda a la vista aunque la tabla se desplace en el celular */
+td:has(.boton-fila) {
+  position: sticky;
+  right: 0;
+  background: #fff;
+}
+
+.tarjeta .impedido {
+  margin: 0;
+  border-radius: 0;
+}
+
+@media (max-width: 1023.98px) {
+  .columnas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

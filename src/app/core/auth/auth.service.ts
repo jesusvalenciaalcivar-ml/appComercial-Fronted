@@ -13,6 +13,25 @@ export interface Usuario {
   rol: string;
 }
 
+/** «Carlos Andrés» «Moreira Vera» → «Carlos Moreira» */
+export function nombreCorto({ nombres, apellidos }: Usuario): string {
+  return [nombres, apellidos].map((texto) => texto.trim().split(' ')[0]).join(' ');
+}
+
+// Un switch y no un objeto: un rol como "constructor" no puede colarse por las propiedades de Object
+export function nombreDelRol(rol: string | undefined): string {
+  switch (rol) {
+    case 'ADMIN':
+      return 'Administrador';
+    case 'EMPLEADO':
+      return 'Empleado';
+    case 'REPARTIDOR':
+      return 'Repartidor';
+    default:
+      return '';
+  }
+}
+
 /** Lo que responden /login y /renovar. La cookie de la sesión viaja aparte y JavaScript no la ve */
 export interface LoginResponse {
   tokenAcceso: string;

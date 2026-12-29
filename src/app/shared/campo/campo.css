@@ -1,0 +1,40 @@
+:host {
+  display: block;
+}
+
+.km,
+.reloj,
+.correo {
+  position: relative;
+  display: block;
+}
+
+.km::after {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  translate: 0 -50%;
+  color: var(--color-texto-suave);
+  font-size: 0.8rem;
+  font-weight: 700;
+  content: 'km';
+}
+
+.km input:not([type]) {
+  padding-right: 2.5rem;
+}
+
+app-icono {
+  position: absolute;
+  top: 50%;
+  left: 0.75rem;
+  width: 1rem;
+  height: 1rem;
+  translate: 0 -50%;
+  color: var(--color-texto-suave);
+}
+
+.reloj input:not([type]),
+.correo input:not([type]) {
+  padding-left: 2.25rem;
+}

@@ -1,0 +1,179 @@
+<header class="cabecera">
+  <div>
+    <h1>Movimientos de inventario</h1>
+    <p class="subtitulo">Cada entrada o salida queda registrada con su documento y responsable.</p>
+  </div>
+  <div class="acciones">
+    <!-- Se ajusta en Stock, con el botón de cada producto -->
+    <a class="boton claro" routerLink="/stock">
+      <app-icono nombre="ajustes" />
+      Nuevo ajuste
+    </a>
+    <a class="boton primario" routerLink="nuevo">
+      <app-icono nombre="mas" />
+      Ingreso de mercadería
+    </a>
+  </div>
+</header>
+
+@if (aviso) {
+  <p class="hecho" role="status">{{ aviso }}</p>
+}
+
+<div class="filtros">
+  <label class="filtro buscar">
+    <app-icono nombre="buscar" />
+    <input
+      #buscador
+      type="search"
+      placeholder="Buscar por número, documento o producto"
+      aria-label="Buscar por número, documento o producto"
+      (input)="texto.set(buscador.value)"
+    />
+  </label>
+  <label class="filtro">
+    <app-icono nombre="calendario" />
+    <select #dePeriodo aria-label="Período" (change)="periodo.set(+dePeriodo.value)">
+      <option value="1">Hoy</option>
+      <option value="7" selected>Últimos 7 días</option>
+      <option value="30">Últimos 30 días</option>
+      <option value="0">Todas las fechas</option>
+    </select>
+  </label>
+  <label class="filtro">
+    <app-icono nombre="movimientos" />
+    <select #deTipo aria-label="Tipo" (change)="tipo.set(deTipo.value)">
+      <option value="">Tipo: todos</option>
+      @for (opcion of tipos; track opcion[0]) {
+        <option [value]="opcion[0]">{{ opcion[1].nombre }}</option>
+      }
+    </select>
+  </label>
+  <label class="filtro">
+    <select #deNaturaleza aria-label="Naturaleza" (change)="naturaleza.set(deNaturaleza.value)">
+      <option value="">Naturaleza: E y S</option>
+      <option value="E">Solo entradas</option>
+      <option value="S">Solo salidas</option>
+    </select>
+  </label>
+  <label class="filtro">
+    <app-icono nombre="usuario" />
+    <select #deUsuario aria-label="Usuario" (change)="responsable.set(deUsuario.value)">
+      <option value="">Usuario: todos</option>
+      @for (nombre of responsables(); track nombre) {
+        <option [value]="nombre">{{ nombre }}</option>
+      }
+    </select>
+  </label>
+</div>
+
+<section class="tarjeta" aria-label="Movimientos">
+  <div class="tabla">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Número</th>
+          <th scope="col">Fecha</th>
+          <th scope="col">Tipo</th>
+          <th scope="col">Documento</th>
+          <th scope="col">Responsable</th>
+          <th scope="col" class="numero">Productos</th>
+          <th scope="col"><span class="solo-lector">Ver</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (movimiento of visibles(); track movimiento.numero) {
+          @let tipo = TIPOS[movimiento.tipo];
+          <tr>
+            <td>
+              <strong>{{ codigo(movimiento.numero) }}</strong>
+            </td>
+            <td class="suave">{{ cuando(movimiento.fecha) }}</td>
+            <td>
+              <span class="tipo">
+                <span class="letra" [attr.data-naturaleza]="tipo.naturaleza" aria-hidden="true">{{
+                  tipo.naturaleza
+                }}</span>
+                <span class="solo-lector">{{
+                  tipo.naturaleza === 'E' ? 'Entrada:' : 'Salida:'
+                }}</span>
+                {{ tipo.nombre }}
+              </span>
+            </td>
+            <td>{{ movimiento.documento }}</td>
+            <td>{{ movimiento.responsable }}</td>
+            <td class="numero">{{ movimiento.detalle.length }}</td>
+            <td>
+              <button
+                type="button"
+                class="boton-fila"
+                [attr.aria-label]="'Ver ' + codigo(movimiento.numero)"
+                (click)="abrir(movimiento)"
+              >
+                <app-icono nombre="ojo" />
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="vacio">Ningún movimiento coincide con lo que buscas.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-paginador [(pagina)]="pagina" [total]="filtrados().length" nombre="movimientos">
+    · <strong data-naturaleza="E">E</strong> entrada · <strong data-naturaleza="S">S</strong> salida
+  </app-paginador>
+</section>
+
+<!-- ========== Ventana: los productos de un movimiento ========== -->
+<dialog #ventana aria-labelledby="titulo-ventana">
+  @if (abierto(); as movimiento) {
+    @let conCosto = movimiento.tipo === 'COMPRA';
+    <h2 id="titulo-ventana">
+      {{ codigo(movimiento.numero) }} · {{ TIPOS[movimiento.tipo].nombre }}
+    </h2>
+    <p class="suave">
+      {{ movimiento.documento }} · {{ cuando(movimiento.fecha) }} · {{ movimiento.responsable }}
+    </p>
+    @if (movimiento.observacion) {
+      <p class="suave">{{ movimiento.observacion }}</p>
+    }
+    <div class="tabla">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Producto</th>
+            <th scope="col">Lote</th>
+            <th scope="col" class="numero">Cantidad</th>
+            @if (conCosto) {
+              <th scope="col" class="numero">Costo</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (linea of movimiento.detalle; track $index) {
+            @let suya = servicio.presentaciones().get(linea.presentacionId);
+            <tr>
+              <td>{{ nombre(linea.presentacionId) }}</td>
+              <td class="suave">{{ linea.lote ?? '—' }}</td>
+              <td class="numero">
+                <strong>{{
+                  suya ? cantidad(linea.cantidad, suya.presentacion.unidad) : linea.cantidad
+                }}</strong>
+              </td>
+              @if (conCosto) {
+                <td class="numero">{{ linea.costo | currency }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <footer>
+      <button type="button" class="boton claro" (click)="cerrar()">Cerrar</button>
+    </footer>
+  }
+</dialog>

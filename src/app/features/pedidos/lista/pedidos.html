@@ -72,8 +72,8 @@
                 #todos
                 type="checkbox"
                 aria-label="Marcar todos los pedidos de esta página"
-                [checked]="todosMarcados()"
-                (change)="marcarVisibles(todos.checked)"
+                [checked]="casillas.todas()"
+                (change)="casillas.marcarTodas(todos.checked)"
               />
             </th>
             <th scope="col">Pedido</th>
@@ -94,8 +94,8 @@
                   #uno
                   type="checkbox"
                   [attr.aria-label]="'Marcar el pedido ' + pedido.numero"
-                  [checked]="marcados().has(pedido.numero)"
-                  (change)="marcar([pedido.numero], uno.checked)"
+                  [checked]="casillas.tiene(pedido.numero)"
+                  (change)="casillas.marcar([pedido.numero], uno.checked)"
                 />
               </td>
               <td>
@@ -122,7 +122,7 @@
               <td><app-estado-pedido [estado]="pedido.estado" /></td>
               <td>
                 <a
-                  class="ver"
+                  class="boton-fila"
                   [routerLink]="['/pedidos', pedido.numero]"
                   [attr.aria-label]="'Ver el pedido ' + pedido.numero"
                 >
@@ -139,41 +139,6 @@
       </table>
     </div>
 
-    @if (visibles().length) {
-      <footer>
-        <p class="suave" aria-live="polite">
-          Mostrando {{ desde() + 1 }}–{{ desde() + visibles().length }} de
-          {{ filtrados().length }} pedidos
-        </p>
-        <nav aria-label="Páginas de pedidos">
-          <button
-            type="button"
-            aria-label="Página anterior"
-            [disabled]="pagina() === 1"
-            (click)="pagina.set(pagina() - 1)"
-          >
-            <app-icono nombre="anterior" />
-          </button>
-          @for (numero of paginas(); track numero) {
-            <button
-              type="button"
-              [attr.aria-label]="'Página ' + numero"
-              [attr.aria-current]="numero === pagina() ? 'page' : null"
-              (click)="pagina.set(numero)"
-            >
-              {{ numero }}
-            </button>
-          }
-          <button
-            type="button"
-            aria-label="Página siguiente"
-            [disabled]="pagina() === paginas().length"
-            (click)="pagina.set(pagina() + 1)"
-          >
-            <app-icono nombre="siguiente" />
-          </button>
-        </nav>
-      </footer>
-    }
+    <app-paginador [(pagina)]="pagina" [total]="filtrados().length" nombre="pedidos" />
   </section>
 </div>

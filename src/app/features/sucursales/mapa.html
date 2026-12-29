@@ -1,0 +1,57 @@
+<div class="mapa">
+  <!-- lazy: solo se descargan las que de verdad se ven -->
+  @for (pieza of piezas(); track pieza.url) {
+    <img
+      loading="lazy"
+      alt=""
+      draggable="false"
+      [src]="pieza.url"
+      [style.left]="'calc(50% + ' + pieza.x + 'px)'"
+      [style.top]="'calc(50% + ' + pieza.y + 'px)'"
+    />
+  }
+  <button
+    #pin
+    type="button"
+    class="pin"
+    aria-label="Ubicación de la sucursal: muévela con las flechas"
+    aria-describedby="coordenadas"
+    [style.left]="'calc(50% + ' + corrido().x + 'px)'"
+    [style.top]="'calc(50% + ' + corrido().y + 'px)'"
+    (pointerdown)="tomar($event, pin)"
+    (pointermove)="arrastrar($event)"
+    (pointerup)="soltar(true)"
+    (pointercancel)="soltar(false)"
+    (keydown)="conFlechas($event)"
+  >
+    <svg viewBox="0 0 24 34" aria-hidden="true">
+      <path d="M12 0a12 12 0 0 1 12 12c0 8-12 22-12 22S0 20 0 12A12 12 0 0 1 12 0z" />
+      <circle cx="12" cy="12" r="5" />
+    </svg>
+  </button>
+  <div class="acercar">
+    <button
+      type="button"
+      aria-label="Acercar el mapa"
+      [disabled]="acercamiento() === limites.maximo"
+      (click)="acercamiento.set(acercamiento() + 1)"
+    >
+      +
+    </button>
+    <button
+      type="button"
+      aria-label="Alejar el mapa"
+      [disabled]="acercamiento() === limites.minimo"
+      (click)="acercamiento.set(acercamiento() - 1)"
+    >
+      −
+    </button>
+  </div>
+  <!-- OpenStreetMap pide que se vea de quién es el mapa -->
+  <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">
+    © OpenStreetMap
+  </a>
+</div>
+<p id="coordenadas">
+  {{ punto().latitud.toFixed(6) }}, {{ punto().longitud.toFixed(6) }} · arrastra el pin para ajustar
+</p>

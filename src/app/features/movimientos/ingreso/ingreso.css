@@ -1,0 +1,91 @@
+.tarjeta {
+  margin-bottom: 1rem;
+}
+
+.campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+.cuerpo {
+  padding: 1.25rem;
+}
+
+/* ---------- Buscador para agregar ---------- */
+.tarjeta-cabecera .buscar {
+  flex: 0 1 24rem;
+}
+
+kbd {
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: #eef1f5;
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+#error-productos {
+  margin: 0;
+  padding: 0.5rem 1.25rem;
+}
+
+#error-productos:empty {
+  padding: 0;
+}
+
+/* ---------- Tabla ---------- */
+.medida {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--color-texto-suave);
+}
+
+.medida input {
+  color: var(--color-texto);
+}
+
+td .boton-fila {
+  margin-left: auto;
+}
+
+.fila-error td {
+  text-align: left;
+}
+
+.pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.875rem 1.25rem;
+  border-top: 1px solid var(--color-borde);
+  font-size: 0.8rem;
+}
+
+.pie p {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin: 0;
+}
+
+.total {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+@media (max-width: 639.98px) {
+  .tarjeta-cabecera {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tarjeta-cabecera .buscar {
+    flex: none;
+  }
+}

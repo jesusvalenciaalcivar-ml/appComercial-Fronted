@@ -1,0 +1,238 @@
+<header class="cabecera">
+  <div>
+    <h1>Configuración</h1>
+    <p class="subtitulo">Opciones generales del negocio para todas las sucursales.</p>
+  </div>
+</header>
+
+<!-- Siempre presente para que el lector de pantalla anuncie el aviso -->
+<div role="status">
+  @if (aviso(); as dicho) {
+    <p [class]="dicho.hecho ? 'hecho' : 'impedido'">{{ dicho.texto }}</p>
+  }
+</div>
+
+<div class="columnas">
+  <!-- ========== Izquierda: cómo se paga y cómo se entrega ========== -->
+  <div class="columna">
+    @for (grupo of grupos; track grupo.lista) {
+      <section class="tarjeta" [attr.aria-labelledby]="'titulo-' + grupo.lista">
+        <header class="tarjeta-cabecera">
+          <h2 [id]="'titulo-' + grupo.lista">{{ grupo.titulo }}</h2>
+        </header>
+        <ul>
+          @for (opcion of grupo.opciones(); track opcion.codigo) {
+            <li>
+              <label>
+                <span class="foto" [attr.data-lista]="grupo.lista">
+                  <app-icono [nombre]="opcion.icono" />
+                </span>
+                <span class="texto">
+                  <strong>{{ opcion.nombre }}</strong>
+                  <small>{{ opcion.detalle }}</small>
+                </span>
+                <input
+                  #activa
+                  type="checkbox"
+                  role="switch"
+                  class="interruptor"
+                  [attr.aria-label]="opcion.nombre"
+                  [checked]="opcion.activa"
+                  (change)="activar(grupo, opcion, activa)"
+                />
+              </label>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+
+  <!-- ========== Derecha: las cuentas y las unidades ========== -->
+  <div class="columna">
+    <section class="tarjeta" aria-labelledby="titulo-cuentas">
+      <header class="tarjeta-cabecera">
+        <h2 id="titulo-cuentas">Cuentas bancarias</h2>
+        <button type="button" class="boton claro" (click)="abrirCuenta()">
+          <app-icono nombre="mas" />
+          Agregar cuenta
+        </button>
+      </header>
+      <div role="status">
+        @if (sinCuenta()) {
+          <p class="impedido">
+            Los clientes no verán a qué cuenta transferir. Deja una visible o apaga «Transferencia
+            bancaria».
+          </p>
+        }
+      </div>
+      <div class="tabla">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Banco</th>
+              <th scope="col">Tipo</th>
+              <th scope="col">Número</th>
+              <th scope="col">Visible</th>
+              <th scope="col"><span class="solo-lector">Editar</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (cuenta of servicio.cuentas(); track cuenta.id) {
+              @let cual = cuenta.banco + ' ' + cuenta.numero;
+              <tr>
+                <td>
+                  <strong>{{ cuenta.banco }}</strong>
+                </td>
+                <td>{{ cuenta.tipo }}</td>
+                <td>{{ cuenta.numero }}</td>
+                <td>
+                  <input
+                    #visible
+                    type="checkbox"
+                    role="switch"
+                    class="interruptor"
+                    [attr.aria-label]="cual + ' visible'"
+                    [checked]="cuenta.visible"
+                    (change)="servicio.guardarCuenta({ ...cuenta, visible: visible.checked })"
+                  />
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    class="boton-fila"
+                    [attr.aria-label]="'Editar ' + cual"
+                    (click)="abrirCuenta(cuenta)"
+                  >
+                    <app-icono nombre="lapiz" />
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="titulo-unidades">
+      <header class="tarjeta-cabecera">
+        <h2 id="titulo-unidades">Unidades de medida</h2>
+        <button type="button" class="boton claro" (click)="abrirUnidad()">
+          <app-icono nombre="mas" />
+          Agregar<span class="solo-lector"> unidad</span>
+        </button>
+      </header>
+      <div class="tabla">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Código</th>
+              <th scope="col">Nombre</th>
+              <th scope="col">Permite decimales</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (unidad of catalogo.unidades(); track unidad.id) {
+              <tr>
+                <td>
+                  <strong>{{ unidad.corta | uppercase }}</strong>
+                </td>
+                <td>{{ unidad.nombre }}</td>
+                <td>
+                  <span class="dato" [class.verde]="unidad.decimales">{{
+                    unidad.decimales ? 'Sí' : 'No'
+                  }}</span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ========== Ventana: una cuenta o una unidad ========== -->
+<dialog #ventana aria-labelledby="titulo-ventana">
+  @let abierta = edicion();
+  @let revisar = intentado();
+  @if (abierta?.tipo === 'cuenta') {
+    @let campos = formCuenta.controls;
+    <form novalidate [formGroup]="formCuenta" (ngSubmit)="guardarCuenta(abierta.original)">
+      <h2 id="titulo-ventana">{{ abierta.original ? 'Editar cuenta' : 'Nueva cuenta' }}</h2>
+      <app-campo
+        clave="banco"
+        rotulo="Banco"
+        [largo]="60"
+        [control]="campos.banco"
+        [error]="revisar ? problemaCuenta('banco') : ''"
+      />
+      <div class="campo">
+        <label for="tipo">Tipo de cuenta</label>
+        <select id="tipo" formControlName="tipo">
+          <option>Ahorros</option>
+          <option>Corriente</option>
+        </select>
+      </div>
+      <app-campo
+        clave="numero"
+        rotulo="Número de cuenta"
+        tipo="numeric"
+        [largo]="20"
+        [control]="campos.numero"
+        [error]="revisar ? problemaCuenta('numero', abierta.original) : ''"
+      />
+      <app-campo
+        clave="titular"
+        rotulo="A nombre de"
+        [largo]="150"
+        [control]="campos.titular"
+        [error]="revisar ? problemaCuenta('titular') : ''"
+      />
+      <app-campo
+        clave="identificacion"
+        rotulo="Cédula o RUC"
+        tipo="numeric"
+        [largo]="13"
+        [control]="campos.identificacion"
+        [error]="revisar ? problemaCuenta('identificacion') : ''"
+      />
+      <footer>
+        <button type="button" class="boton claro" (click)="cerrar()">Cancelar</button>
+        <button type="submit" class="boton primario">Guardar</button>
+      </footer>
+    </form>
+  } @else if (abierta) {
+    @let campos = formUnidad.controls;
+    <form novalidate [formGroup]="formUnidad" (ngSubmit)="guardarUnidad()">
+      <h2 id="titulo-ventana">Nueva unidad de medida</h2>
+      <app-campo
+        clave="codigo"
+        rotulo="Código"
+        ejemplo="KG"
+        [largo]="10"
+        [control]="campos.codigo"
+        [error]="revisar ? problemaUnidad('codigo') : ''"
+      />
+      <app-campo
+        clave="nombre"
+        rotulo="Nombre"
+        ejemplo="Kilogramo"
+        [largo]="50"
+        [control]="campos.nombre"
+        [error]="revisar ? problemaUnidad('nombre') : ''"
+      />
+      <label class="opcion">
+        <span>
+          <strong>Permite decimales</strong>
+          <small>Para vender una parte, como 2,5 lb.</small>
+        </span>
+        <input type="checkbox" role="switch" class="interruptor" formControlName="decimales" />
+      </label>
+      <footer>
+        <button type="button" class="boton claro" (click)="cerrar()">Cancelar</button>
+        <button type="submit" class="boton primario">Guardar</button>
+      </footer>
+    </form>
+  }
+</dialog>

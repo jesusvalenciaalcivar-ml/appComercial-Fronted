@@ -1,0 +1,249 @@
+<header class="cabecera">
+  <div>
+    <h1>Categorías y marcas</h1>
+    <p class="subtitulo">Organiza el catálogo que ven los clientes en la app.</p>
+  </div>
+</header>
+
+<!-- Siempre presente para que el lector de pantalla anuncie el aviso -->
+<div role="status">
+  @if (aviso()) {
+    <p class="hecho">{{ aviso() }}</p>
+  }
+</div>
+
+<div class="columnas">
+  <!-- ========== Izquierda: las categorías ========== -->
+  <section class="tarjeta" aria-labelledby="titulo-categorias">
+    <header class="tarjeta-cabecera">
+      <h2 id="titulo-categorias">Categorías</h2>
+      <button type="button" class="boton primario" (click)="abrir({ tipo: 'categoria' })">
+        <app-icono nombre="mas" />
+        Nueva categoría
+      </button>
+    </header>
+
+    <!-- El final de una fila: es igual en las principales y en las de adentro -->
+    <ng-template #fila let-categoria let-productos="productos" let-visible="visible">
+      <span class="nombre">{{ categoria.nombre }}</span>
+      <span class="cuenta">{{ productos }} {{ productos === 1 ? 'producto' : 'productos' }}</span>
+      <!-- Con la principal apagada no se ve en la app, pero recuerda cómo estaba -->
+      <input
+        #activa
+        type="checkbox"
+        role="switch"
+        class="interruptor"
+        [attr.aria-label]="categoria.nombre + ' activa'"
+        [checked]="categoria.activa && visible"
+        [disabled]="!visible"
+        (change)="servicio.guardarCategoria({ ...categoria, activa: activa.checked })"
+      />
+      <button
+        type="button"
+        class="boton-fila"
+        [attr.aria-label]="'Editar ' + categoria.nombre"
+        (click)="abrir({ tipo: 'categoria', original: categoria })"
+      >
+        <app-icono nombre="lapiz" />
+      </button>
+    </ng-template>
+
+    <ul (dragover)="destino.set(null)" (dragend)="terminarArrastre()">
+      @for (grupo of grupos(); track grupo.categoria.id) {
+        @let principal = grupo.categoria;
+        @let abierta = !plegadas().has(principal.id);
+        <li
+          draggable="true"
+          [class.destino]="destino() === principal.id"
+          (dragstart)="tomar($event, principal)"
+          (dragover)="pasarSobre($event, principal)"
+          (drop)="soltarEn($event, principal, $index)"
+        >
+          <div class="fila">
+            @if (grupo.hijas.length) {
+              <button
+                type="button"
+                class="flecha"
+                [attr.aria-label]="'Subcategorías de ' + principal.nombre"
+                [attr.aria-expanded]="abierta"
+                (click)="plegar(principal.id)"
+              >
+                <app-icono nombre="abajo" />
+              </button>
+            } @else {
+              <span class="flecha"></span>
+            }
+            <app-icono [nombre]="principal.icono ?? 'categorias'" />
+            <ng-container
+              *ngTemplateOutlet="
+                fila;
+                context: { $implicit: principal, productos: grupo.productos, visible: true }
+              "
+            />
+          </div>
+          @if (abierta && grupo.hijas.length) {
+            <ul>
+              @for (hija of grupo.hijas; track hija.categoria.id) {
+                <li
+                  draggable="true"
+                  [class.destino]="destino() === hija.categoria.id"
+                  (dragstart)="tomar($event, hija.categoria)"
+                  (dragover)="pasarSobre($event, hija.categoria)"
+                  (drop)="soltarEn($event, hija.categoria, $index)"
+                >
+                  <div class="fila hija">
+                    <ng-container
+                      *ngTemplateOutlet="
+                        fila;
+                        context: {
+                          $implicit: hija.categoria,
+                          productos: hija.productos,
+                          visible: principal.activa,
+                        }
+                      "
+                    />
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+
+  <!-- ========== Derecha: las marcas ========== -->
+  <div>
+    <section class="tarjeta" aria-labelledby="titulo-marcas">
+      <header class="tarjeta-cabecera">
+        <h2 id="titulo-marcas">Marcas</h2>
+        <button type="button" class="boton primario" (click)="abrir({ tipo: 'marca' })">
+          <app-icono nombre="mas" />
+          Nueva marca
+        </button>
+      </header>
+      <div class="tabla">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Marca</th>
+              <th scope="col" class="numero">Productos</th>
+              <th scope="col">Activa</th>
+              <th scope="col"><span class="solo-lector">Editar</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of marcas(); track item.marca.id) {
+              @let marca = item.marca;
+              <tr>
+                <td>
+                  <strong>{{ marca.nombre }}</strong>
+                </td>
+                <td class="numero">{{ item.productos }}</td>
+                <td>
+                  <input
+                    #activa
+                    type="checkbox"
+                    role="switch"
+                    class="interruptor"
+                    [attr.aria-label]="marca.nombre + ' activa'"
+                    [checked]="marca.activa"
+                    (change)="servicio.guardarMarca({ ...marca, activa: activa.checked })"
+                  />
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    class="boton-fila"
+                    [attr.aria-label]="'Editar ' + marca.nombre"
+                    (click)="abrir({ tipo: 'marca', original: marca })"
+                  >
+                    <app-icono nombre="lapiz" />
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <p class="explicacion">
+      <app-icono nombre="ayuda" />
+      Arrastra las categorías para cambiar el orden en la app. Una categoría con productos no se
+      puede eliminar, solo desactivar.
+    </p>
+  </div>
+</div>
+
+<!-- ========== Ventana: agregar o editar ========== -->
+<dialog #ventana aria-labelledby="titulo-ventana">
+  @if (edicion(); as abierta) {
+    <form novalidate [formGroup]="form" (ngSubmit)="guardar(abierta)">
+      <h2 id="titulo-ventana">
+        {{ abierta.original ? 'Editar' : 'Nueva' }}
+        {{ abierta.tipo === 'marca' ? 'marca' : 'categoría' }}
+      </h2>
+
+      @let error = intentado() ? problema() : '';
+      <div class="campo">
+        <label for="nombre">Nombre</label>
+        <input
+          id="nombre"
+          formControlName="nombre"
+          maxlength="100"
+          autocomplete="off"
+          [attr.aria-invalid]="!!error || null"
+          [attr.aria-describedby]="error ? 'error-nombre' : null"
+        />
+        @if (error) {
+          <p id="error-nombre" class="error">{{ error }}</p>
+        }
+      </div>
+
+      @if (abierta.tipo === 'categoria') {
+        <!-- Solo hay dos niveles: una que ya tiene otras dentro no puede ir dentro de otra -->
+        @if (!grupoEditado()?.hijas?.length) {
+          <div class="campo">
+            <label for="padre">Dentro de</label>
+            <select id="padre" formControlName="padreId">
+              <option value="">Ninguna, es principal</option>
+              @for (grupo of grupos(); track grupo.categoria.id) {
+                @if (grupo.categoria.id !== abierta.original?.id) {
+                  <option [value]="grupo.categoria.id">{{ grupo.categoria.nombre }}</option>
+                }
+              }
+            </select>
+          </div>
+        }
+        @if (abierta.original; as original) {
+          @let lugares = hermanas(original.padreId);
+          @if (form.value.padreId === (original.padreId ?? '') && lugares.length > 1) {
+            <div class="campo">
+              <label for="posicion">Posición en la app</label>
+              <select id="posicion" formControlName="posicion">
+                @for (lugar of lugares; track lugar.id) {
+                  <option [ngValue]="$index">{{ $index + 1 }} de {{ lugares.length }}</option>
+                }
+              </select>
+            </div>
+          }
+        }
+      }
+
+      @let motivo = impedimento(abierta);
+      @if (motivo) {
+        <p class="suave">{{ motivo }}</p>
+      }
+      <footer>
+        @if (abierta.original && !motivo) {
+          <button type="button" class="boton claro rojo" (click)="eliminar(abierta)">
+            <app-icono nombre="papelera" />
+            Eliminar
+          </button>
+        }
+        <button type="button" class="boton claro" (click)="cerrar()">Cancelar</button>
+        <button type="submit" class="boton primario">Guardar</button>
+      </footer>
+    </form>
+  }
+</dialog>

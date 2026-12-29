@@ -1,0 +1,117 @@
+.ofertas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tarjeta {
+  overflow: hidden;
+}
+
+.cartel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 6.5rem;
+  padding: 1.25rem;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.cartel app-icono {
+  width: 3.5rem;
+  height: 3.5rem;
+  opacity: 0.85;
+}
+
+/* La imagen que se subió ocupa todo el cartel */
+.cartel:has(img) {
+  padding: 0;
+}
+
+.cartel img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+[data-color='rojo'] {
+  background: linear-gradient(100deg, #e3202b, #8f1119);
+}
+
+[data-color='azul'] {
+  background: linear-gradient(100deg, #1565c0, #0f2d52);
+}
+
+[data-color='cafe'] {
+  background: linear-gradient(100deg, #a0522d, #4a2511);
+}
+
+[data-color='verde'] {
+  background: linear-gradient(100deg, #1e7e34, #0e4220);
+}
+
+[data-color='gris'] {
+  background: linear-gradient(100deg, #64748b, #334155);
+}
+
+.cuerpo {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+  font-size: 0.85rem;
+}
+
+.cuerpo header,
+.cuerpo footer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.cuerpo header {
+  justify-content: space-between;
+}
+
+.cuerpo p {
+  margin: 0;
+}
+
+p.suave {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+p.suave app-icono {
+  width: 1rem;
+  height: 1rem;
+}
+
+.cuerpo footer p {
+  margin-right: auto;
+}
+
+.estado {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: #eef1f5;
+  color: #475569;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+[data-estado='ACTIVA'] {
+  background: #e4f4e7;
+  color: #166534;
+}
+
+[data-estado='PROGRAMADA'] {
+  background: #e0edfd;
+  color: #1d4ed8;
+}

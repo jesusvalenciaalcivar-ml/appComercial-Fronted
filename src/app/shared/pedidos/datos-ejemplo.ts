@@ -1,6 +1,8 @@
+import { Cliente } from '../clientes/cliente';
+import { CLIENTES } from '../clientes/datos-ejemplo';
 import { EstadoPedido } from '../estado-pedido/estado-pedido';
 import { NombreIcono } from '../icono/icono';
-import { Cliente, Comprobante, EstadoPago, MetodoPago, Pedido } from './pedido';
+import { Comprobante, EstadoPago, MetodoPago, Pedido } from './pedido';
 
 // BACKEND: todo este archivo es inventado, nada sale de la base de datos. Los reales llegan con la
 // forma de pedido.ts. Las pruebas usan estos pedidos: al conectar, que solo lo importen los .spec.ts
@@ -20,42 +22,36 @@ const CATALOGO = {
   azucar: ['Azúcar', 'Funda 2 kg', 'arroz', 210, 0, ''],
 } satisfies Record<string, [string, string, NombreIcono, number, number, string]>;
 
-const cliente = (
-  nombres: string,
-  apellidos: string,
-  correo: string,
-  telefono: string,
-  pedidos: number,
-  desde: string,
-): Cliente => ({
-  nombres,
-  apellidos,
-  correo: `${correo}@example.com`,
-  telefono,
-  pedidos,
-  desde,
-});
+const cliente = (nombre: string): Cliente => {
+  const { id, nombres, apellidos, correo, telefono, pedidos, registrado } = CLIENTES.find(
+    ({ nombres }) => nombres === nombre,
+  )!;
+  const desde = new Intl.DateTimeFormat('es', { month: 'long' }).format(
+    new Date(`${registrado}T00:00`),
+  );
+  return { id, nombres, apellidos, correo, telefono, pedidos, desde };
+};
 
-const JORGE = cliente('Jorge', 'Alcívar', 'jorge.alcivar', '099 210 4478', 6, 'mayo');
-const KARLA = cliente('Karla', 'Vélez', 'karla.velez', '098 334 7120', 9, 'abril');
-const LUIS = cliente('Luis', 'Mendoza', 'luis.mendoza', '097 845 1093', 3, 'junio');
-const ANDREA = cliente('Andrea', 'Cedeño', 'andrea.cedeno', '099 671 2284', 11, 'marzo');
-const PEDRO = cliente('Pedro', 'Zambrano', 'pedro.zambrano', '096 502 8837', 2, 'julio');
-const MARIA = cliente('María José', 'López Vera', 'maria.lopez', '098 765 4321', 14, 'marzo');
-const ROSA = cliente('Rosa', 'Macías', 'rosa.macias', '099 118 6350', 21, 'enero');
-const DIANA = cliente('Diana', 'Loor', 'diana.loor', '098 407 9912', 8, 'abril');
-const RICARDO = cliente('Ricardo', 'Bravo', 'ricardo.bravo', '097 263 5041', 1, 'julio');
-const GABRIELA = cliente('Gabriela', 'Intriago', 'gabriela.intriago', '096 938 1705', 5, 'mayo');
-const TERESA = cliente('Teresa', 'Moreira', 'teresa.moreira', '099 554 3018', 17, 'febrero');
-const FREDDY = cliente('Freddy', 'Párraga', 'freddy.parraga', '098 126 7749', 4, 'junio');
-const MONICA = cliente('Mónica', 'Chávez', 'monica.chavez', '098 640 2257', 7, 'abril');
+const JORGE = cliente('Jorge');
+const KARLA = cliente('Karla');
+const LUIS = cliente('Luis');
+const ANDREA = cliente('Andrea');
+const PEDRO = cliente('Pedro');
+const MARIA = cliente('María José');
+const ROSA = cliente('Rosa');
+const DIANA = cliente('Diana');
+const RICARDO = cliente('Ricardo');
+const GABRIELA = cliente('Gabriela');
+const TERESA = cliente('Teresa');
+const FREDDY = cliente('Freddy');
+const MONICA = cliente('Mónica');
 
 const JUAN = 'Juan Carlos Pinargote';
 const BYRON = 'Byron Chila';
 export const REPARTIDORES = [JUAN, BYRON];
 
 const PICHINCHA = { banco: 'Banco Pichincha', tipo: 'Ahorros', numero: '2204556671' };
-const PACIFICO = { banco: 'Banco del Pacífico', tipo: 'Ahorros', numero: '1047728305' };
+const PACIFICO = { banco: 'Banco del Pacífico', tipo: 'Corriente', numero: '0761234590' };
 
 const comprobante = (
   numero: string,

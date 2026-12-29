@@ -1,0 +1,305 @@
+@if (id && !oferta) {
+  <h1>No encontramos esa oferta</h1>
+  <p class="subtitulo">Puede que la hayan borrado. Búscala en la lista.</p>
+  <p><a class="boton" routerLink="/ofertas">Volver a ofertas</a></p>
+} @else {
+  <form novalidate [formGroup]="form" (ngSubmit)="guardar()">
+    <nav class="ruta" aria-label="Ruta">
+      <a routerLink="/ofertas">Ofertas</a> /
+      <span aria-current="page">{{ oferta ? 'Editar' : 'Nueva' }}</span>
+    </nav>
+    <header class="cabecera">
+      <h1>{{ oferta?.nombre ?? 'Nueva oferta' }}</h1>
+      <div class="acciones">
+        <a class="boton claro" routerLink="/ofertas">Cancelar</a>
+        <button type="submit" class="boton primario">
+          <app-icono nombre="listo" />
+          {{ oferta ? 'Guardar cambios' : 'Publicar oferta' }}
+        </button>
+      </div>
+    </header>
+
+    <div class="columnas">
+      <!-- ========== Datos ========== -->
+      <section class="tarjeta">
+        <header class="tarjeta-cabecera"><h2>Datos de la oferta</h2></header>
+        <div class="campos">
+          @let sinNombre = intentado() && !form.value.nombre?.trim();
+          <div class="campo">
+            <label for="nombre">Nombre</label>
+            <input
+              id="nombre"
+              formControlName="nombre"
+              maxlength="100"
+              placeholder="Semana de lácteos"
+              autocomplete="off"
+              [attr.aria-invalid]="sinNombre || null"
+              [attr.aria-describedby]="sinNombre ? 'error-nombre' : null"
+            />
+            @if (sinNombre) {
+              <p id="error-nombre" class="error">Escribe el nombre de la oferta.</p>
+            }
+          </div>
+
+          @let esPorcentaje = form.value.tipo === 'PORCENTAJE';
+          <div class="campo">
+            <span id="tipo" class="rotulo">Tipo de descuento</span>
+            <div class="rango" role="group" aria-labelledby="tipo">
+              <button
+                type="button"
+                [attr.aria-pressed]="esPorcentaje"
+                (click)="elegirTipo('PORCENTAJE')"
+              >
+                Porcentaje
+              </button>
+              <button
+                type="button"
+                [attr.aria-pressed]="!esPorcentaje"
+                (click)="elegirTipo('MONTO_FIJO')"
+              >
+                Monto fijo
+              </button>
+            </div>
+          </div>
+
+          @let errorValor = intentado() ? problemaValor() : '';
+          <div class="campo">
+            <label for="valor">
+              Valor
+              <span class="solo-lector">{{ esPorcentaje ? 'en porcentaje' : 'en dólares' }}</span>
+            </label>
+            <span [class]="esPorcentaje ? 'porciento' : 'dolares'">
+              <input
+                id="valor"
+                formControlName="valor"
+                inputmode="decimal"
+                autocomplete="off"
+                [attr.aria-invalid]="!!errorValor || null"
+                [attr.aria-describedby]="errorValor ? 'error-valor' : null"
+              />
+            </span>
+            @if (errorValor) {
+              <p id="error-valor" class="error">{{ errorValor }}</p>
+            }
+          </div>
+
+          @let errorFechas = intentado() ? problemaFechas() : '';
+          <div class="fechas">
+            <div class="campo">
+              <label for="desde">Inicio</label>
+              <input id="desde" type="datetime-local" formControlName="desde" />
+            </div>
+            <div class="campo">
+              <label for="hasta">Fin</label>
+              <input
+                id="hasta"
+                type="datetime-local"
+                formControlName="hasta"
+                [attr.aria-invalid]="!!errorFechas || null"
+                [attr.aria-describedby]="errorFechas ? 'error-fechas' : null"
+              />
+            </div>
+            @if (errorFechas) {
+              <p id="error-fechas" class="error">{{ errorFechas }}</p>
+            }
+          </div>
+
+          <div class="campo">
+            <span class="rotulo">Banner para la app</span>
+            <!-- El campo cubre toda la caja: por eso también recibe lo que se arrastra encima -->
+            <div class="banner">
+              @if (banner(); as url) {
+                <img [src]="url" alt="El banner elegido" />
+              } @else {
+                <app-icono nombre="imagen" />
+                <span>Arrastra una imagen de 1200 × 500 px</span>
+              }
+              <input
+                #archivo
+                type="file"
+                accept="image/jpeg,image/png"
+                [attr.aria-label]="
+                  banner() ? 'Cambiar el banner' : 'Subir el banner, JPG o PNG de 1200 × 500 px'
+                "
+                (change)="subir(archivo)"
+              />
+            </div>
+            <p class="error" role="alert" [textContent]="errorBanner()"></p>
+            @if (banner()) {
+              <button type="button" class="enlace" (click)="quitarBanner()">
+                Quitar el banner
+              </button>
+            }
+          </div>
+
+          <label class="opcion">
+            <strong>Mostrar banner en el inicio</strong>
+            <input type="checkbox" role="switch" class="interruptor" formControlName="enInicio" />
+          </label>
+        </div>
+      </section>
+
+      <!-- ========== Productos ========== -->
+      <section class="tarjeta">
+        <header class="tarjeta-cabecera">
+          <h2>Productos incluidos</h2>
+          <span class="dato azul" role="status">
+            {{ incluidos().length }}
+            {{ incluidos().length === 1 ? 'seleccionado' : 'seleccionados' }}
+          </span>
+        </header>
+        @let sinProductos = intentado() && !incluidos().length;
+        <div class="filtros">
+          <label class="filtro buscar">
+            <app-icono nombre="buscar" />
+            <input
+              #buscador
+              type="search"
+              placeholder="Buscar"
+              aria-label="Buscar producto"
+              [attr.aria-invalid]="sinProductos || null"
+              [attr.aria-describedby]="sinProductos ? 'error-productos' : null"
+              (input)="texto.set(buscador.value)"
+              (keydown.enter)="$event.preventDefault()"
+            />
+          </label>
+          <label class="filtro">
+            <app-icono nombre="categorias" />
+            <select #deCategoria aria-label="Categoría" (change)="categoria.set(deCategoria.value)">
+              <option value="">Todas las categorías</option>
+              @for (grupo of catalogo.arbol(); track grupo.categoria.id) {
+                <option [value]="grupo.categoria.id">{{ grupo.categoria.nombre }}</option>
+              }
+            </select>
+          </label>
+          @if (sinProductos) {
+            <p id="error-productos" class="error">Elige al menos un producto.</p>
+          }
+        </div>
+        <div class="tabla">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col"><span class="solo-lector">Incluir</span></th>
+                <th scope="col">Producto</th>
+                <th scope="col" class="numero">Precio</th>
+                <th scope="col" class="numero">Con oferta</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (fila of visibles(); track fila.producto.id) {
+                @let producto = fila.producto;
+                @let elegido = elegidos().has(producto.id);
+                @let otras = producto.presentaciones.length - 1;
+                <tr>
+                  <td>
+                    <input
+                      #casilla
+                      type="checkbox"
+                      [id]="'producto-' + producto.id"
+                      [checked]="elegido"
+                      (change)="marcar(producto.id, casilla.checked)"
+                    />
+                  </td>
+                  <td>
+                    <label class="producto" [for]="'producto-' + producto.id">
+                      @let imagen = producto.imagenes[0];
+                      <span class="foto" [attr.data-icono]="imagen?.icono">
+                        @if (imagen?.url; as url) {
+                          <img [src]="url" alt="" />
+                        } @else {
+                          <app-icono [nombre]="imagen?.icono ?? 'productos'" />
+                        }
+                      </span>
+                      <span>
+                        <strong>{{ producto.nombre }}</strong>
+                        <small
+                          >{{ fila.presentacion.descripcion
+                          }}{{ otras ? ' y ' + otras + ' más' : ''
+                          }}{{ producto.activo ? '' : ' · inactivo' }}</small
+                        >
+                      </span>
+                    </label>
+                  </td>
+                  <td class="numero suave">{{ fila.presentacion.precio | currency }}</td>
+                  <td class="numero" [class.rebajado]="elegido">
+                    @let precio = rebajado(fila.presentacion.precio);
+                    <strong>{{ precio >= 0 ? (precio | currency) : '—' }}</strong>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="4" class="vacio">Ningún producto coincide con lo que buscas.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @for (caso of coincidencias(); track caso.otra.id) {
+          <p class="cruce">
+            <app-icono nombre="alerta" />
+            <span>
+              {{ caso.nombres }} ya {{ caso.cuantos === 1 ? 'está' : 'están' }} en «{{
+                caso.otra.nombre
+              }}» hasta el {{ caso.hasta }}.
+              {{
+                caso.seCruzan
+                  ? 'Se cruzan las fechas: se aplicará la de mayor descuento.'
+                  : 'No se cruzan las fechas.'
+              }}
+            </span>
+          </p>
+        }
+      </section>
+
+      <!-- ========== Vista previa ========== -->
+      <section class="previa" aria-label="Vista previa en la app">
+        <h2>Vista previa en la app</h2>
+        <div class="telefono">
+          @if (form.value.enInicio) {
+            <div class="cartel">
+              @if (banner(); as url) {
+                <img [src]="url" alt="" />
+              }
+              <span class="etiqueta">{{ periodo() }}</span>
+              <strong>{{ form.value.nombre?.trim() || 'Nombre de la oferta' }}</strong>
+              @if (form.value.valor?.trim(); as valor) {
+                <strong>{{
+                  esPorcentaje ? valor + '% de descuento' : '$' + valor + ' menos'
+                }}</strong>
+              }
+            </div>
+          }
+          @if (incluidos()[0]; as primero) {
+            @let imagen = primero.producto.imagenes[0];
+            @let unidad = primero.presentacion.unidad;
+            @let precio = rebajado(primero.presentacion.precio);
+            <article>
+              <div class="foto" [attr.data-icono]="imagen?.icono">
+                @if (imagen?.url; as url) {
+                  <img [src]="url" alt="" />
+                } @else {
+                  <app-icono [nombre]="imagen?.icono ?? 'productos'" />
+                }
+                @if (precio >= 0) {
+                  <span class="etiqueta"
+                    >-{{ esPorcentaje ? form.value.valor + '%' : '$' + form.value.valor }}</span
+                  >
+                }
+              </div>
+              <p>{{ primero.producto.nombre }}</p>
+              @if (precio >= 0) {
+                <s>{{ primero.presentacion.precio | currency }}</s>
+                <p class="rebajado">
+                  <strong>{{ precio | currency }}</strong> /{{ unidad.corta }}
+                </p>
+              }
+            </article>
+          } @else {
+            <p class="suave">Elige un producto para ver cómo sale.</p>
+          }
+        </div>
+      </section>
+    </div>
+  </form>
+}
